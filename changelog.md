@@ -1,3 +1,12 @@
+## [20.0.0] - 2026-11-30
+### Breaking Changes
+- **`phenoml.agent`** — the entire agent subpackage (including `client.agent`, all chat/prompts sub-clients, raw clients, types, and error classes) has been removed; remove all imports from `phenoml.agent` and all calls to `client.agent.*`.
+- **`phenoml.cohort`** — the entire cohort subpackage (including `client.cohort`, `CohortResponse`, `SearchConcept`, raw clients, and error classes) has been removed; remove all imports from `phenoml.cohort` and calls to `client.cohort.*`.
+- **`phenoml.tools`** — the entire tools subpackage (including `client.tools`, MCP server/tool sub-clients, raw clients, types, and error classes) has been removed; remove all imports from `phenoml.tools` and calls to `client.tools.*`.
+- **`phenoml.voice`** — the entire voice subpackage (including `client.voice`, `TranscribeResponse`, raw clients, and error classes) has been removed; remove all imports from `phenoml.voice` and calls to `client.voice.*`.
+- **`phenoml.workflows`** — the entire workflows subpackage (including `client.workflows`, all workflow/step/graph types, raw clients, and error classes) has been removed; remove all imports from `phenoml.workflows` and calls to `client.workflows.*`.
+- See full changelog for all changes
+
 ## [19.0.1] - 2026-11-23
 ### Changed
 - **`phenoml.lang2fhir_batch.BatchItemStatus.detect_retries`** — deprecated and omitted for new Lang2FHIR batch items, but still returned for older items that recorded detection retries.
