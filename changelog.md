@@ -5,7 +5,6 @@
 - **`phenoml.tools`** — the entire tools subpackage (including `client.tools`, MCP server/tool sub-clients, raw clients, types, and error classes) has been removed; remove all imports from `phenoml.tools` and calls to `client.tools.*`.
 - **`phenoml.voice`** — the entire voice subpackage (including `client.voice`, `TranscribeResponse`, raw clients, and error classes) has been removed; remove all imports from `phenoml.voice` and calls to `client.voice.*`.
 - **`phenoml.workflows`** — the entire workflows subpackage (including `client.workflows`, all workflow/step/graph types, raw clients, and error classes) has been removed; remove all imports from `phenoml.workflows` and calls to `client.workflows.*`.
-- See full changelog for all changes
 
 ## [19.0.1] - 2026-11-23
 ### Changed
