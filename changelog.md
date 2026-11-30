@@ -1,3 +1,18 @@
+## [20.0.0] - 2026-11-30
+### Breaking Changes
+- **`client.agent`** — remove agent, chat, and prompt calls and imports from `phenoml.agent` and its submodules.
+- **`client.cohort`** — remove Cohort Builder calls and imports from `phenoml.cohort`.
+- **`client.tools`** — remove FHIR and cohort tool calls, MCP management calls, and imports from `phenoml.tools` and its submodules.
+- **`client.voice`** — remove transcription calls and imports from `phenoml.voice`.
+- **`client.workflows`** — remove workflow management and execution calls and imports from `phenoml.workflows`.
+- **`client.lang2fhir.search()`** — remove calls to natural-language FHIR Search and references to `phenoml.lang2fhir.SearchResponse` and `phenoml.lang2fhir.SearchResponseResourceType`.
+
+### Migration notes
+
+If your application still calls these endpoints, pin the SDK to `19.0.1` while you migrate. The existing HTTP endpoints remain available during soft deprecation.
+
+To migrate FHIR creation from Tools, extract resources with `client.lang2fhir.create()` or `client.lang2fhir.create_multi()`, then write them to your FHIR store separately with `client.fhir.create()`. Use `client.fhir.search()` for structured FHIR queries.
+
 ## [19.0.1] - 2026-11-23
 ### Changed
 - **`phenoml.lang2fhir_batch.BatchItemStatus.detect_retries`** — deprecated and omitted for new Lang2FHIR batch items, but still returned for older items that recorded detection retries.
