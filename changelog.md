@@ -1,11 +1,17 @@
-## [20.0.0] - 2026-11-24
+## [20.0.0] - 2026-11-30
 ### Breaking Changes
-- **`client.agent`** — the entire agent client, all sub-clients (`chat`, `prompts`), raw clients, types, and error classes have been removed; remove all imports from `phenoml.agent` and replace any calls to `client.agent.*` with an alternative.
-- **`client.cohort`** — the entire cohort client, types (`CohortResponse`, `SearchConcept`), and error classes have been removed; remove all imports from `phenoml.cohort` and migrate cohort analysis to an alternative endpoint.
-- **`client.tools`** — the entire tools client, MCP server/tool sub-clients, raw clients, types, and error classes have been removed; remove all imports from `phenoml.tools` and replace calls to `create_fhir_resource()`, `search_fhir_resources()`, `analyze_cohort()`, and `mcp_servers`/`mcp_tools` methods.
-- **`client.voice`** — the entire voice client, raw clients, types (`TranscribeResponse`), and error classes have been removed; remove all imports from `phenoml.voice` and replace calls to `client.voice.voice.transcribe()`.
-- **`client.workflows`** — the entire workflows client, raw clients, all 24+ exported types, and error classes have been removed; remove all imports from `phenoml.workflows` and replace calls to `client.workflows.*`.
-- **`client.lang2fhir.search()`** — removed from both sync and async clients along with `SearchResponse` and `SearchResponseResourceType`; remove calls to this method and migrate to an alternative FHIR search approach.
+- **`client.agent`** — remove agent, chat, and prompt calls and imports from `phenoml.agent` and its submodules.
+- **`client.cohort`** — remove Cohort Builder calls and imports from `phenoml.cohort`.
+- **`client.tools`** — remove FHIR and cohort tool calls, MCP management calls, and imports from `phenoml.tools` and its submodules.
+- **`client.voice`** — remove transcription calls and imports from `phenoml.voice`.
+- **`client.workflows`** — remove workflow management and execution calls and imports from `phenoml.workflows`.
+- **`client.lang2fhir.search()`** — remove calls to natural-language FHIR Search and references to `phenoml.lang2fhir.SearchResponse` and `phenoml.lang2fhir.SearchResponseResourceType`.
+
+### Migration notes
+
+If your application still calls these endpoints, pin the SDK to `19.0.1` while you migrate. The existing HTTP endpoints remain available during soft deprecation.
+
+To migrate FHIR creation from Tools, extract resources with `client.lang2fhir.create()` or `client.lang2fhir.create_multi()`, then write them to your FHIR store separately with `client.fhir.create()`. Use `client.fhir.search()` for structured FHIR queries.
 
 ## [19.0.1] - 2026-11-23
 ### Changed
