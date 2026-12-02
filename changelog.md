@@ -1,3 +1,13 @@
+## 20.0.1 - 2026-12-02
+* chore: remove openapi.json from package distribution
+* Remove the `include` directive that bundled `src/phenoml/openapi/openapi.json`
+* into sdist and wheel distributions. This is an internal packaging cleanup
+* with no effect on the public API surface or runtime behavior.
+* Key changes:
+* Drop `include` block for `openapi.json` from `pyproject.toml` Poetry config
+* The OpenAPI spec file is no longer shipped inside the published package artifacts
+* 🌿 Generated with Fern
+
 ## [20.0.0] - 2026-11-30
 
 This major release removes Agents, Cohort Builder, Tools, Voice transcription, Workflows, and natural-language Lang2FHIR Search from the SDK as part of their deprecation. The existing HTTP endpoints remain available during the deprecation period. The SDK removals apply to both sync and async clients.

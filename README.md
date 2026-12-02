@@ -1,6 +1,6 @@
 # Phenoml Python Library
 
-[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2Fphenoml%2Fphenoml-python-sdk)
+[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Phenoml%2FPython)
 [![pypi](https://img.shields.io/pypi/v/phenoml)](https://pypi.python.org/pypi/phenoml)
 
 The Phenoml Python library provides convenient access to the Phenoml APIs from Python.
@@ -13,7 +13,6 @@ The Phenoml Python library provides convenient access to the Phenoml APIs from P
 - [Environments](#environments)
 - [Async Client](#async-client)
 - [Exception Handling](#exception-handling)
-- [Streaming](#streaming)
 - [Oauth Token Override](#oauth-token-override)
 - [Advanced](#advanced)
   - [Access Raw Response Data](#access-raw-response-data)
@@ -30,7 +29,7 @@ pip install phenoml
 
 ## Reference
 
-A full reference for this library is available [here](https://github.com/phenoml/phenoml-python-sdk/blob/HEAD/./reference.md).
+A full reference for this library is available [here](./reference.md).
 
 ## Usage
 
@@ -103,27 +102,6 @@ try:
 except ApiError as e:
     print(e.status_code)
     print(e.body)
-```
-
-## Streaming
-
-The SDK supports streaming responses, as well, the response will be a generator that you can loop over.
-
-```python
-from phenoml import PhenomlClient
-
-client = PhenomlClient(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-)
-
-client.agent.chat.stream(
-    phenoml_on_behalf_of="Patient/550e8400-e29b-41d4-a716-446655440000",
-    phenoml_fhir_provider="550e8400-e29b-41d4-a716-446655440000:eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c...",
-    message="What is the patient\'s current condition?",
-    session_id="session-abc123",
-    agent_id="agent-123",
-)
 ```
 
 ## Oauth Token Override
