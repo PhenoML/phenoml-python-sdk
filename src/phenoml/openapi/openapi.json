@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Phenoml API",
-    "version": "811be176cf69cc8776f3b19250ad0a11ddea8b40"
+    "version": "a53759d296cdc01daf0c464e1351caf0a9299853"
   },
   "x-services": [
     {
@@ -2185,7 +2185,7 @@
             }
           },
           "400": {
-            "description": "Bad request - invalid input. Possible reasons:\n- Missing or malformed request body (no `fhir_resources`)\n- Invalid FHIR input (non-Bundle/non-resource payload)\n- No Patient resource found (OMOP requires at least one person)\n- Coded fields or provider identifiers are too large to process\n- A concept field exceeds 1,000 source items (codings plus any\n  non-empty specialty text, including whitespace-only text, which counts\n  as one item)\n- Unsupported `vocab_version`\n",
+            "description": "Bad request - invalid input. Possible reasons:\n- Missing or malformed request body (no `fhir_resources`)\n- Invalid FHIR input (non-Bundle/non-resource payload)\n- No Patient resource found (OMOP requires at least one person)\n- A concept field exceeds 1,000 source items (codings plus any\n  non-empty specialty text, including whitespace-only text, which counts\n  as one item)\n- Unsupported `vocab_version`\n",
             "content": {
               "application/json": {
                 "schema": {
