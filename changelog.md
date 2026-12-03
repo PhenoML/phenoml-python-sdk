@@ -1,3 +1,19 @@
+## 20.0.1 - 2026-12-03
+* chore: update total_items docstring and remove openapi.json packaging
+* Clarify the behavior of `total_items` on `BatchJob` for both
+* `fhir2omop_batch` and `lang2fhir_batch`: the field now reflects the
+* running upload count before finalization, not a fixed zero. Also remove
+* the `openapi.json` file inclusion from the sdist/wheel packaging config
+* in `pyproject.toml`.
+* Key changes:
+* Rewrite `BatchJob.total_items` docstring in `fhir2omop_batch` to
+* accurately describe pre-finalization behavior (running count, not 0)
+* Rewrite `BatchJob.total_items` docstring in `lang2fhir_batch` with
+* the same correction
+* Remove `include` stanza for `src/phenoml/openapi/openapi.json` from
+* `pyproject.toml` packaging config
+* 🌿 Generated with Fern
+
 ## [20.0.0] - 2026-11-30
 
 This major release removes Agents, Cohort Builder, Tools, Voice transcription, Workflows, and natural-language Lang2FHIR Search from the SDK as part of their deprecation. The existing HTTP endpoints remain available during the deprecation period. The SDK removals apply to both sync and async clients.

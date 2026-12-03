@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Phenoml API",
-    "version": "811be176cf69cc8776f3b19250ad0a11ddea8b40"
+    "version": "138c46c15b4ba338e42497061410757e26b7678d"
   },
   "x-services": [
     {
@@ -2185,7 +2185,7 @@
             }
           },
           "400": {
-            "description": "Bad request - invalid input. Possible reasons:\n- Missing or malformed request body (no `fhir_resources`)\n- Invalid FHIR input (non-Bundle/non-resource payload)\n- No Patient resource found (OMOP requires at least one person)\n- Coded fields or provider identifiers are too large to process\n- A concept field exceeds 1,000 source items (codings plus any\n  non-empty specialty text, including whitespace-only text, which counts\n  as one item)\n- Unsupported `vocab_version`\n",
+            "description": "Bad request - invalid input. Possible reasons:\n- Missing or malformed request body (no `fhir_resources`)\n- Invalid FHIR input (non-Bundle/non-resource payload)\n- No Patient resource found (OMOP requires at least one person)\n- A concept field exceeds 1,000 source items (codings plus any\n  non-empty specialty text, including whitespace-only text, which counts\n  as one item)\n- Unsupported `vocab_version`\n",
             "content": {
               "application/json": {
                 "schema": {
@@ -9972,7 +9972,7 @@
           },
           "total_items": {
             "type": "integer",
-            "description": "The sealed item count. It is 0 until the job is finalized, so an\nupload response always reports 0; poll the job after finalize for the\nreal count.\n",
+            "description": "The number of items in the job. Until the job is finalized, this\ncounts the items uploaded so far, and an upload response includes\nthe item it just stored. Finalizing seals the item set, after which\nthe count does not change.\n",
             "example": 12
           },
           "error": {
@@ -11038,7 +11038,7 @@
           },
           "total_items": {
             "type": "integer",
-            "description": "The sealed item count. It is 0 until the job is finalized, so an\nupload response always reports 0; poll the job after finalize for the\nreal count.\n",
+            "description": "The number of items in the job. Until the job is finalized, this\ncounts the items uploaded so far, and an upload response includes\nthe item it just stored. Finalizing seals the item set, after which\nthe count does not change.\n",
             "example": 12
           },
           "error": {
