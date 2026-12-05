@@ -2271,6 +2271,7 @@ US Core profile conformance is not validated.
 | Practitioner, PractitionerRole | `provider`, with role context retained separately |
 | Encounter | `visit_occurrence`, or `visit_detail` for supported explicit components |
 | Specimen | `specimen`, requiring an explicit Patient subject |
+| DocumentReference | `note` from inline text |
 | DeviceUseStatement | `device_exposure`, using referenced Device details |
 | Condition | Domain-selected clinical table; default `condition_occurrence` |
 | Procedure | Domain-selected clinical table; default `procedure_occurrence` |
@@ -2284,6 +2285,68 @@ dates. It spans visit/clinical rows not indexed for review, plus Specimen and De
 including selected source end dates even when the destination has no end
 column. Dates from `rows_for_review` do not expand it. This period is not
 evidence of enrollment or complete data capture.
+
+**DocumentReference notes**
+
+A current DocumentReference can produce one `note` row. The first
+readable inline attachment in source order supplies the text. Supported
+media types are `text/plain`, `text/html`, and `application/xhtml+xml`.
+Attachments must carry base64 data. Characters are decoded using the
+declared charset, with UTF-8 as the default. The API accepts `utf8`
+as an alias and strips a leading UTF-8 byte-order mark. HTML and XHTML
+are reduced to text in parsed document order with block breaks and
+decoded entities.
+HTML repair can move stray text around malformed tables. XHTML syntax
+errors are reported as `document_markup_invalid`. Head, script, style,
+and template content is skipped, and table and list layout is lost.
+
+A DocumentReference needs `status: current` to produce a NOTE. A
+`docStatus` of `preliminary` or `entered-in-error` also prevents
+conversion. Absent or unrecognized `docStatus` values are accepted.
+When a missing or unrecognized `status` causes a drop, both `dropped`
+and `diagnostics` report `document_status_unrecognized`.
+
+Duplicate document identities are ambiguous. The NOTE's `person_id`
+comes from the structured `DocumentReference.subject.reference`, which
+must resolve to one top-level Patient in the request. If the `subject`
+field is absent, a request with exactly one Patient uses that Patient.
+A conflict between the note's patient and a single linked visit's
+patient drops the document.
+
+Missing inline data, URL-only content, invalid content type, unsupported
+media type or charset, invalid base64 or character data, and empty text
+have distinct reasons in `diagnostics`. When no attachment is readable,
+the first failure is also reported in `dropped`. Later alternate
+attachments are skipped with a diagnostic. Composition sections,
+DiagnosticReport text, referenced Binary, PDF, images, OCR, RTF and
+whole CDA are outside this conversion. Readable documents are emitted
+regardless of type and can have identical text.
+
+Include the referenced Encounter in the same request to establish a
+visit link. Exactly one same-patient Encounter that emits a visit can
+supply `visit_occurrence_id`, including a visit indexed for unknown status.
+Multiple references omit the link and produce a diagnostic. Planned,
+cancelled and entered-in-error Encounters supply neither a link nor a
+date. A reference to a visit detail can link to its parent occurrence.
+
+Dates are considered in order of `context.period.start`, the selected
+attachment's `creation`, then `date`. Invalid values produce a diagnostic
+and allow the next stated date. A partial value leaves both date fields
+unset and stops the search. When all three fields are absent,
+the single referenced Encounter's `period.start` can supply `note_date`
+if it directly supplies the visit occurrence and has at least day
+precision. A row-linked DERIVED diagnostic identifies the Encounter
+and policy. NOTE dates are excluded from observation periods.
+
+Before a strict CDM load, supply any missing `note_date` and check
+`note_title` and `note_source_value` against the CDM's 250- and
+50-character column limits. The API returns both strings verbatim.
+
+`type` codings can supply a standard LOINC Note-domain document class.
+If they identify multiple distinct eligible classes, none is selected.
+A class of 0 retains the first supplied code if present. Class outcomes
+appear in `mappings` for coded types and are excluded from `summary`
+and `rows_for_review`.
 
 **Concept resolution and placement**
 
@@ -2300,8 +2363,10 @@ Observation placement. An unresolved or destination-invalid concept keeps
 the resource's default table, concept ID 0, and `UNMAPPED` status.
 Clinical records produce one row each, except the explicit DeviceUseStatement
 Timing events described below; multiple vocabulary targets do not expand
-a record into multiple rows. Note destinations and vocabulary `Maps to value`
-decomposition are unsupported.
+a record into multiple rows. NOTE rows come only from DocumentReference.
+If the only standard candidates for `Observation.code` are in the Note
+domain, its mapping reports `DOMAIN_MISMATCH`. Vocabulary `Maps to value`
+decomposition is unsupported.
 
 Source timing and eligibility apply regardless of the selected table.
 Source-specific values populate only compatible columns: Condition status
@@ -2371,6 +2436,7 @@ non-performed events do not produce positive clinical-event rows.
 | AllergyIntolerance | Absent, unconfirmed, or confirmed canonical-HL7 verificationStatus; invalid supplied type/category drops the resource | None |
 | Specimen | Absent, available, unavailable, unsatisfactory | None |
 | DeviceUseStatement | active, completed, stopped, on-hold | None |
+| DocumentReference | `status` is `current` and `docStatus` is neither `preliminary` nor `entered-in-error` | None |
 
 Condition clinical course is not a diagnosis-role mapping. Retained uncertain
 rows preserve their supplied statuses without asserting that an event occurred
@@ -2398,9 +2464,10 @@ A timestamp without a timezone is read as local time.
 
 A valid year/month-only date leaves date and datetime unset and stops a
 fallback chain. Malformed dates and unsupported timing forms are ignored
-so a later source can be used. Dates are not imputed from other resources.
-Specimen, DeviceUseStatement, and MedicationDispense report unusable timing
-through diagnostics; otherwise missing dates usually retain partial rows.
+so a later stated source can be used. Undated NOTE rows can use the
+linked Encounter date under the DocumentReference policy. Specimen,
+DeviceUseStatement, MedicationDispense and DocumentReference report
+unusable timing through diagnostics. Missing dates usually retain partial rows.
 The effective-start and handover eligibility requirements above still apply.
 
 | Source | Start/date source, in priority order | End or additional timing |
@@ -2763,8 +2830,9 @@ concepts, and inferred sequencing are not mapped.
 
 A clinical reference to a detail supplies both visit_detail_id and its parent
 visit_occurrence_id; a parent reference supplies only the visit ID. These links
-apply across all supported clinical destinations. Failed optional references
-retain the clinical row without the link. DeviceUseStatement has no R4 Encounter
+apply across clinical destinations with both columns. NOTE has only the
+occurrence link and follows its DocumentReference patient policy.
+Failed optional references usually retain the clinical row without the link. DeviceUseStatement has no R4 Encounter
 reference and receives neither link; dates alone never establish links.
 </dd>
 </dl>

@@ -1,3 +1,13 @@
+## 20.1.0 - 2026-12-05
+### Added
+* **`NoteRow`** — new Pydantic model exported from `phenoml.fhir2omop` representing an OMOP NOTE row extracted from a FHIR `DocumentReference`, carrying note identity, dates, concept IDs, decoded clinical text, and an optional visit occurrence link.
+* **`OmopTables.note`** — new optional `List[NoteRow]` field on `OmopTables` that surfaces structured clinical note data alongside existing OMOP domain rows.
+* **`ReferenceDiagnosticOutcome.DERIVED`** — new enum value identifying NOTE rows whose date was derived from a linked Encounter's `period.start`, with the linked Encounter identified in the `reference` field.
+### Changed
+* **`CreateOmopResponse.mappings`** — now includes coded note-class entries for `DocumentReference.type` codings alongside existing concept, route, unit, and specimen-site entries.
+* **`ReferenceDiagnostic`** — documents ten new document-attachment diagnostic reason codes including `document_media_type_unsupported`, `document_markup_invalid`, and `document_alternate_content_ignored`.
+* **`BatchJob.total_items`** — clarifies that the field counts items uploaded so far before finalization, with the count sealed after `finalize()` is called.
+
 ## [20.0.0] - 2026-11-30
 
 This major release removes Agents, Cohort Builder, Tools, Voice transcription, Workflows, and natural-language Lang2FHIR Search from the SDK as part of their deprecation. The existing HTTP endpoints remain available during the deprecation period. The SDK removals apply to both sync and async clients.
