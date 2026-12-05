@@ -11,6 +11,7 @@ from .device_exposure_row import DeviceExposureRow
 from .drug_exposure_row import DrugExposureRow
 from .location_row import LocationRow
 from .measurement_row import MeasurementRow
+from .note_row import NoteRow
 from .observation_period_row import ObservationPeriodRow
 from .observation_row import ObservationRow
 from .person_row import PersonRow
@@ -52,6 +53,7 @@ class OmopTables(UniversalBaseModel):
     device_exposure: typing.Optional[typing.List[DeviceExposureRow]] = None
     specimen: typing.Optional[typing.List[SpecimenRow]] = None
     observation: typing.Optional[typing.List[ObservationRow]] = None
+    note: typing.Optional[typing.List[NoteRow]] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

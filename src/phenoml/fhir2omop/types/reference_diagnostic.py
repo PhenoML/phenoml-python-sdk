@@ -9,7 +9,8 @@ from .reference_diagnostic_outcome import ReferenceDiagnosticOutcome
 
 class ReferenceDiagnostic(UniversalBaseModel):
     """
-    Explains why source data or a reference could not be used. omop_table and
+    Explains source data or reference issues and identifies Encounter-derived
+    NOTE dates. omop_table and
     omop_id identify the affected emitted row, not a rejected target; both are
     omitted when no affected row is emitted. Multiple source resources can link
     to one row. IDs are local to this response.
@@ -51,6 +52,8 @@ class ReferenceDiagnostic(UniversalBaseModel):
       under the mapping policy.
     - UNSUPPORTED: a source form/type or relationship cannot be fully represented
       or assessed under the supported policy.
+    - DERIVED: the output uses a documented derivation. For a NOTE date,
+      reference identifies the Encounter that supplied its start date.
     
     reason explains the effect on the row or link. An outcome alone does not
     imply that the resource was dropped; partial rows or grouping can be retained.
@@ -68,6 +71,12 @@ class ReferenceDiagnostic(UniversalBaseModel):
     medication_dispense_handover_before_preparation identifies conflicting
     handover/preparation timing;
     medication_dispense_end_date_absent identifies an unset exposure end.
+    Document attachment reasons include document_content_missing,
+    document_content_url_only, document_content_type_invalid,
+    document_media_type_unsupported, document_charset_unsupported,
+    document_base64_invalid, document_character_data_invalid,
+    document_text_empty, document_markup_invalid, and
+    document_alternate_content_ignored.
     """
 
     if IS_PYDANTIC_V2:

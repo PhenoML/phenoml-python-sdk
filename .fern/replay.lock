@@ -186,18 +186,25 @@ generations:
     cli_version: unknown
     generator_versions:
       fernapi/fern-python-sdk: 5.41.4
-current_generation: a0f7f05f041f7b02d8e338c2968e4cd1d22cf19a
+  - commit_sha: ca8ebb12f0874d1af9a7276183cda3d8c979209a
+    tree_hash: cd0296361d2685dc1a6ea23d487040c7a5c887d3
+    timestamp: 2026-12-05T16:08:14.607Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-python-sdk: 5.41.4
+current_generation: ca8ebb12f0874d1af9a7276183cda3d8c979209a
 patches:
   - id: patch-6516695e
     content_hash: sha256:297f13f3593d47bdd79ec9988cecc582c8d23f3374eca21d331a23b231d1f4a3
     original_commit: 6516695ecaba47ae4bcc8119acca86a1113adeeb
     original_message: "Release 15.0.2: restore bundled openapi.json packaging (#169)"
     original_author: Gavin Sharp <gavin@phenoml.com>
-    base_generation: a0f7f05f041f7b02d8e338c2968e4cd1d22cf19a
+    base_generation: ca8ebb12f0874d1af9a7276183cda3d8c979209a
     files:
       - pyproject.toml
     patch_content: |
       diff --git a/pyproject.toml b/pyproject.toml
+      index f159ad5..9f97fd9 100644
       --- a/pyproject.toml
       +++ b/pyproject.toml
       @@ -30,6 +30,9 @@ classifiers = [
@@ -218,7 +225,7 @@ patches:
 
         [tool.poetry]
         name = "phenoml"
-        version = "20.0.0"
+        version = "20.1.0"
         description = ""
         readme = "README.md"
         authors = []
