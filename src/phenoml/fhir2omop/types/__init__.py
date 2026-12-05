@@ -38,6 +38,7 @@ if typing.TYPE_CHECKING:
     from .measurement_row import MeasurementRow
     from .medication_dispense_source_context import MedicationDispenseSourceContext
     from .medication_dispense_source_context_omop_table import MedicationDispenseSourceContextOmopTable
+    from .note_row import NoteRow
     from .observation_period_row import ObservationPeriodRow
     from .observation_row import ObservationRow
     from .omop_tables import OmopTables
@@ -121,6 +122,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "MeasurementRow": ".measurement_row",
     "MedicationDispenseSourceContext": ".medication_dispense_source_context",
     "MedicationDispenseSourceContextOmopTable": ".medication_dispense_source_context_omop_table",
+    "NoteRow": ".note_row",
     "ObservationPeriodRow": ".observation_period_row",
     "ObservationRow": ".observation_row",
     "OmopTables": ".omop_tables",
@@ -228,6 +230,7 @@ __all__ = [
     "MeasurementRow",
     "MedicationDispenseSourceContext",
     "MedicationDispenseSourceContextOmopTable",
+    "NoteRow",
     "ObservationPeriodRow",
     "ObservationRow",
     "OmopTables",

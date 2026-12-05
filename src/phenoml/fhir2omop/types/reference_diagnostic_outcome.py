@@ -3,5 +3,5 @@
 import typing
 
 ReferenceDiagnosticOutcome = typing.Union[
-    typing.Literal["UNRESOLVED", "AMBIGUOUS", "CONFLICTING", "UNSUPPORTED"], typing.Any
+    typing.Literal["UNRESOLVED", "AMBIGUOUS", "CONFLICTING", "UNSUPPORTED", "DERIVED"], typing.Any
 ]
