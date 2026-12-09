@@ -1,20 +1,10 @@
 ## 20.1.1 - 2026-12-09
-* chore: update docstrings and remove openapi.json from package
-* Refine documentation across batch and redaction clients, and drop the
-* bundled openapi.json from the sdist/wheel package.
-* Key changes:
-* Remove `src/phenoml/openapi/openapi.json` from pyproject.toml package
-* includes (sdist and wheel no longer bundle the spec file)
-* Add retry guidance to `fhir2omop_batch` and `lang2fhir_batch` item
-* result GET docstrings: "If the download is interrupted, retry this GET
-* to retrieve the complete result"
-* Update `BatchError.kind` docstring in both batch modules to clarify
-* that `result_too_large` is a legacy value for older items only, not an
-* active error kind
-* Expand `lang2fhir` PHI redaction docstrings with a detailed list of
-* content categories that are intentionally left readable (clinical
-* content, clinician names, US states, relative dates, ages under 90)
-* 🌿 Generated with Fern
+
+### Changed
+* **`client.fhir2omop_batch.upload_item()`** — accepts a complete JSON request body of up to 64 MiB per item.
+* **`client.fhir2omop_batch.get_result()` and `client.lang2fhir_batch.get_result()`** — retry the call to retrieve the complete result if the download is interrupted.
+* **`fhir2omop_batch.BatchError.kind` and `lang2fhir_batch.BatchError.kind`** — `result_too_large` can still appear on older items.
+* **`client.lang2fhir.deidentify()`** — the documentation clarifies what stays readable, including clinical content, clinician and facility names, relative dates, and ages under 90.
 
 ## 20.1.0 - 2026-12-05
 ### Added
