@@ -16,13 +16,13 @@ class BatchError(UniversalBaseModel):
     Short stable token to branch on. Item-level kinds: `invalid_input`
     (`POST /fhir2omop/create` would reject the item with a `400`; the
     message is that response's message), `processing_failed` (the
-    item could not be mapped; the message says why), `result_too_large`
-    (the result exceeded 28 MiB), `input_unavailable` (the input could
-    not be read), and
+    item could not be mapped; the message says why), `input_unavailable`
+    (the input could not be read), and
     `retries_exhausted` / `attempts_exhausted` (the item could not
     complete after repeated interruptions or after vocabulary lookups
     stayed unavailable; it may succeed if you upload it again in a new
-    job). Job-level kinds: `timeout` (the job did not
+    job). Older items may still report `result_too_large` from a
+    previous result size limit. Job-level kinds: `timeout` (the job did not
     finish within 36 hours of creation).
     """
 
