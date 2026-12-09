@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Phenoml API",
-    "version": "595001c4a40917db1b254d515997b2197feb55c5"
+    "version": "187b768dc3f2eda82c211c214e426a63985aae60"
   },
   "x-services": [
     {
@@ -2409,7 +2409,7 @@
             "description": "The job is finalized, canceled, or failed, or is at its item limit"
           },
           "413": {
-            "description": "The upload body is over 32 MiB, or its fhir_resources and vocab_version together over about 28 MiB"
+            "description": "The item exceeds the 64 MiB input limit"
           },
           "499": {
             "description": "Client closed request before response was ready"
@@ -2688,7 +2688,7 @@
       "get": {
         "operationId": "fhir2omop_batch_getResult",
         "summary": "Get one batch item's result",
-        "description": "Streams one item's stored result bytes verbatim as `application/json`.\nThe body is the response `POST /fhir2omop/create` would have returned\nfor the item (`CreateOmopResponse`). Its `vocab_version` is the release\nthe mapping used, and is omitted when the item needed no vocabulary\nlookups, as in that endpoint's response.\n\nOnly a succeeded item has a result: an item that has not succeeded\n(pending, processing, or failed) is a `409`, and a result that has\nexpired is a `404`.\n",
+        "description": "Streams one item's stored result bytes verbatim as `application/json`.\nThe body is the response `POST /fhir2omop/create` would have returned\nfor the item (`CreateOmopResponse`). Its `vocab_version` is the release\nthe mapping used, and is omitted when the item needed no vocabulary\nlookups, as in that endpoint's response.\n\nIf the download is interrupted, retry this GET to retrieve the complete result.\n\nOnly a succeeded item has a result: an item that has not succeeded\n(pending, processing, or failed) is a `409`, and a result that has\nexpired is a `404`.\n",
         "parameters": [
           {
             "name": "job_id",
@@ -4314,7 +4314,7 @@
       "get": {
         "operationId": "batch_getResult",
         "summary": "Get one batch item's result",
-        "description": "Streams one item's stored result bytes verbatim as `application/json`.\nThe body is the response the item's synchronous multi endpoint would have\nreturned \u2014 a `DocumentMultiResponse` for a document item or a\n`CreateMultiResponse` for a create item.\n\nOnly a succeeded item has a result: an item that has not succeeded\n(pending, processing, or failed) is a `409`, and a result that has\nexpired is a `404`.\n",
+        "description": "Streams one item's stored result bytes verbatim as `application/json`.\nThe body is the response the item's synchronous multi endpoint would have\nreturned \u2014 a `DocumentMultiResponse` for a document item or a\n`CreateMultiResponse` for a create item.\n\nIf the download is interrupted, retry this GET to retrieve the complete result.\n\nOnly a succeeded item has a result: an item that has not succeeded\n(pending, processing, or failed) is a `409`, and a result that has\nexpired is a `404`.\n",
         "parameters": [
           {
             "name": "job_id",
@@ -5024,7 +5024,7 @@
       "post": {
         "operationId": "lang2fhir_deidentify",
         "summary": "[Alpha] De-identify a document",
-        "description": "**Alpha \u2014 under development, use at your own risk.** De-identification is\nunder active development and has not been validated. Request parameters,\nresponse shape, and results may change between releases. Do not rely on it\nas your sole means of de-identification or for production workloads.\n\nAvailable on dedicated instances only.\n\nRedaction follows the HIPAA Privacy Rule's Safe Harbor method\n(45 CFR 164.514(b)(2)) and targets the identifiers it lists. The output is\nnot certified as de-identified under HIPAA. Before treating a document as\nde-identified, you remain responsible for reviewing it and for confirming\nthat no remaining information could identify the individual.\n\nFinds protected health information (PHI) in a PDF, PNG, JPEG, or TIFF document and\nreturns a redacted copy with each identifier covered by a black box. Redacted\nidentifiers include names, dates, ages, addresses and other locations, ZIP codes,\norganizations, phone numbers, email addresses, URLs, IP addresses, Social Security\nnumbers, medical record numbers, and other identifying numbers. Faces, signatures,\nbarcodes, and patient label stickers are also covered, as are the answer areas next\nto identifying form labels such as Name, DOB, or MRN.\n\nDetection favors catching every identifier over preserving surrounding content, so\nsome non-identifying text may also be covered. When a page can't be redacted\nreliably, the whole page is blacked out.\n\nUpload the document as the `file` part of a `multipart/form-data` request. The\nresponse body is the redacted document as an image-only PDF (`application/pdf`)\nwith one page per input page and no text layer. The submitted document and the\nredacted output are not stored.\n\nThe complete request body is limited to 32 MiB (33,554,432 bytes).\n",
+        "description": "**Alpha \u2014 under development, use at your own risk.** De-identification is\nunder active development and has not been validated. Request parameters,\nresponse shape, and results may change between releases. Do not rely on it\nas your sole means of de-identification or for production workloads.\n\nAvailable on dedicated instances only.\n\nRedaction follows the HIPAA Privacy Rule's Safe Harbor method\n(45 CFR 164.514(b)(2)) and targets the identifiers it lists. The output is\nnot certified as de-identified under HIPAA. Before treating a document as\nde-identified, you remain responsible for reviewing it and for confirming\nthat no remaining information could identify the individual.\n\nFinds protected health information (PHI) in a PDF, PNG, JPEG, or TIFF document and\nreturns a redacted copy with each identifier covered by a black box. Redacted\nidentifiers include names, addresses, ZIP codes, and organizations tied to the\npatient, such as those of the patient, relatives, and employers; dates; ages over 89;\nphone and fax numbers; email addresses, URLs, and IP addresses; and Social Security\nnumbers, medical record numbers, and other identifying numbers. Faces,\nsignatures, barcodes, and patient label stickers are also covered, as are the values\nwritten next to identifying form labels such as Name, DOB, or MRN. Some content\nstays readable:\n- Clinical content, such as test names, results, units, reference ranges, diagnoses, and medications, is not intended to be redacted.\n- Names and addresses of clinicians, care facilities, and laboratories, and names of insurers, manufacturers and brands, software vendors, and authors of cited references, are not intended to be redacted. Their phone and fax numbers and identifying numbers are still redacted.\n- US states on their own are not intended to be redacted.\n- The year of a date is not intended to be redacted unless it could indicate an age over 89.\n- Relative dates, durations, frequencies, and times of day, such as \"2 weeks ago\" or \"twice a day\", are not intended to be redacted.\n- Ages under 90 are not intended to be redacted.\n\nDetection favors catching every identifier over preserving surrounding content, so\nsome non-identifying text may also be covered. When a page can't be redacted\nreliably, the whole page is blacked out.\n\nUpload the document as the `file` part of a `multipart/form-data` request. The\nresponse body is the redacted document as an image-only PDF (`application/pdf`)\nwith one page per input page and no text layer. The submitted document and the\nredacted output are not stored.\n\nThe complete request body is limited to 32 MiB (33,554,432 bytes).\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -9997,7 +9997,7 @@
         "properties": {
           "kind": {
             "type": "string",
-            "description": "Short stable token to branch on. Item-level kinds: `invalid_input`\n(`POST /fhir2omop/create` would reject the item with a `400`; the\nmessage is that response's message), `processing_failed` (the\nitem could not be mapped; the message says why), `result_too_large`\n(the result exceeded 28 MiB), `input_unavailable` (the input could\nnot be read), and\n`retries_exhausted` / `attempts_exhausted` (the item could not\ncomplete after repeated interruptions or after vocabulary lookups\nstayed unavailable; it may succeed if you upload it again in a new\njob). Job-level kinds: `timeout` (the job did not\nfinish within 36 hours of creation).\n",
+            "description": "Short stable token to branch on. Item-level kinds: `invalid_input`\n(`POST /fhir2omop/create` would reject the item with a `400`; the\nmessage is that response's message), `processing_failed` (the\nitem could not be mapped; the message says why), `input_unavailable`\n(the input could not be read), and\n`retries_exhausted` / `attempts_exhausted` (the item could not\ncomplete after repeated interruptions or after vocabulary lookups\nstayed unavailable; it may succeed if you upload it again in a new\njob). Older items may still report `result_too_large` from a\nprevious result size limit. Job-level kinds: `timeout` (the job did not\nfinish within 36 hours of creation).\n",
             "example": "invalid_input"
           },
           "message": {
@@ -11063,7 +11063,7 @@
         "properties": {
           "kind": {
             "type": "string",
-            "description": "Short stable token to branch on. Item-level kinds: `invalid_input`\n(the stored body was not a valid create/document request),\n`processing_failed` (the conversion failed), `result_too_large` (the\nresult exceeded the storage cap), `input_unavailable` (the input\ncould not be read), and `retries_exhausted` / `attempts_exhausted`\n(the item could not complete after repeated interruptions).\nJob-level kinds: `timeout` (the job did not finish within 36 hours\nof creation).\n",
+            "description": "Short stable token to branch on. Item-level kinds: `invalid_input`\n(the stored body was not a valid create/document request),\n`processing_failed` (the conversion failed), `input_unavailable` (the input\ncould not be read), and `retries_exhausted` / `attempts_exhausted`\n(the item could not complete after repeated interruptions). Older\nitems may still report `result_too_large` from a previous result size limit.\nJob-level kinds: `timeout` (the job did not finish within 36 hours\nof creation).\n",
             "example": "processing_failed"
           },
           "message": {
