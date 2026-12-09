@@ -953,6 +953,8 @@ class RawFhir2OmopBatchClient:
         the mapping used, and is omitted when the item needed no vocabulary
         lookups, as in that endpoint's response.
 
+        If the download is interrupted, retry this GET to retrieve the complete result.
+
         Only a succeeded item has a result: an item that has not succeeded
         (pending, processing, or failed) is a `409`, and a result that has
         expired is a `404`.
@@ -1998,6 +2000,8 @@ class AsyncRawFhir2OmopBatchClient:
         for the item (`CreateOmopResponse`). Its `vocab_version` is the release
         the mapping used, and is omitted when the item needed no vocabulary
         lookups, as in that endpoint's response.
+
+        If the download is interrupted, retry this GET to retrieve the complete result.
 
         Only a succeeded item has a result: an item that has not succeeded
         (pending, processing, or failed) is a `409`, and a result that has
