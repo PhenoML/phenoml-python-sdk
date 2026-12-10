@@ -11,7 +11,7 @@ from .create_multi_response_bundle_entry_item import CreateMultiResponseBundleEn
 
 class CreateMultiResponseBundle(UniversalBaseModel):
     """
-    FHIR transaction Bundle containing all extracted resources
+    FHIR transaction Bundle containing the resources that were built. Null when `success` is false.
     """
 
     resource_type: typing_extensions.Annotated[
