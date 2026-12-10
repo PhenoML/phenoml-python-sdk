@@ -13,7 +13,7 @@ from .resource_review_result import ResourceReviewResult
 class CreateMultiResponse(UniversalBaseModel):
     success: typing.Optional[bool] = pydantic.Field(default=None)
     """
-    Whether extraction was successful
+    Whether at least one resource was extracted. Resources that could not be built are left out, and `message` reports how many failed.
     """
 
     message: typing.Optional[str] = pydantic.Field(default=None)
@@ -23,12 +23,12 @@ class CreateMultiResponse(UniversalBaseModel):
 
     bundle: typing.Optional[CreateMultiResponseBundle] = pydantic.Field(default=None)
     """
-    FHIR transaction Bundle containing all extracted resources
+    FHIR transaction Bundle containing the resources that were built. Null when `success` is false.
     """
 
     resources: typing.Optional[typing.List[CreateMultiResponseResourcesItem]] = pydantic.Field(default=None)
     """
-    Summary of extracted resources
+    Summary of the resources in `bundle`; empty or null when `success` is false.
     """
 
     validation: typing.Optional[CreateMultiResponseValidation] = pydantic.Field(default=None)

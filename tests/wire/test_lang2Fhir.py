@@ -165,22 +165,9 @@ def test_lang2Fhir_create_multi_throws_not_found_error() -> None:
     verify_request_count(test_id, "POST", "/lang2fhir/create/multi", None, 1)
 
 
-def test_lang2Fhir_create_multi_throws_unprocessable_entity_error() -> None:
-    """Test createMulti endpoint error response (UnprocessableEntityError) with WireMock"""
-    test_id = "lang2fhir.create_multi.4"
-    client = get_client(test_id)
-    with pytest.raises(UnprocessableEntityError) as exc_info:
-        client.lang2fhir.create_multi(
-            text="text",
-        )
-    assert exc_info.value.status_code == 422
-    assert jsonable_encoder(exc_info.value.body) == {"key": "value"}
-    verify_request_count(test_id, "POST", "/lang2fhir/create/multi", None, 1)
-
-
 def test_lang2Fhir_create_multi_throws_internal_server_error() -> None:
     """Test createMulti endpoint error response (InternalServerError) with WireMock"""
-    test_id = "lang2fhir.create_multi.5"
+    test_id = "lang2fhir.create_multi.4"
     client = get_client(test_id)
     with pytest.raises(InternalServerError) as exc_info:
         client.lang2fhir.create_multi(

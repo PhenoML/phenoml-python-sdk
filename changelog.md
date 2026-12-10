@@ -1,3 +1,11 @@
+## 20.2.0 - 2026-12-10
+### Changed
+* **`client.lang2fhir.create_multi()` and `client.lang2fhir.create_multi_document()`** — now document partial-result semantics: resources that cannot be built are omitted from `bundle` and `resources`, the remaining resources are returned with `success: true`, and `message` reports how many failed (e.g. `Successfully extracted 5 resources (2 failed)`).
+* **`CreateMultiResponse.success`** — clarifies that `true` means at least one resource was extracted, not that all resources succeeded.
+* **`CreateMultiResponse.bundle`** — documents that the field is `null` when `success` is `false`.
+* **`CreateMultiResponse.resources`** — documents that the list is empty or `null` when `success` is `false`.
+* **`client.lang2fhir.create_multi()` (raw client)** — no longer raises `UnprocessableEntityError` on HTTP 422; the server no longer returns that status code for this endpoint.
+
 ## 20.1.1 - 2026-12-09
 
 ### Changed

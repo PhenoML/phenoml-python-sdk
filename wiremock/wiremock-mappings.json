@@ -10485,47 +10485,13 @@
         }
       },
       "response": {
-        "status": 422,
-        "body": "{\n  \"key\": \"value\"\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "cdf43539-f054-44f4-815c-5503abfc9681",
-      "persistent": true,
-      "priority": 1,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "4dead609-6545-40bc-936a-76084b5ab938",
-      "name": "Extract multiple FHIR resources from text - default - lang2fhir.create_multi.5",
-      "request": {
-        "urlPathTemplate": "/lang2fhir/create/multi",
-        "method": "POST",
-        "headers": {
-          "Authorization": {
-            "matches": "Bearer .+"
-          },
-          "X-Test-Id": {
-            "equalTo": "lang2fhir.create_multi.5"
-          }
-        }
-      },
-      "response": {
         "status": 500,
         "body": "{\n  \"key\": \"value\"\n}",
         "headers": {
           "Content-Type": "application/json"
         }
       },
-      "uuid": "4dead609-6545-40bc-936a-76084b5ab938",
+      "uuid": "cdf43539-f054-44f4-815c-5503abfc9681",
       "persistent": true,
       "priority": 1,
       "metadata": {
@@ -17443,6 +17409,6 @@
     }
   ],
   "meta": {
-    "total": 461
+    "total": 460
   }
 }
