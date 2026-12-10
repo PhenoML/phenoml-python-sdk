@@ -15,10 +15,10 @@ class BatchError(UniversalBaseModel):
     """
     Short stable token to branch on. Item-level kinds: `invalid_input`
     (the stored body was not a valid create/document request),
-    `processing_failed` (the conversion failed), `result_too_large` (the
-    result exceeded the storage cap), `input_unavailable` (the input
+    `processing_failed` (the conversion failed), `input_unavailable` (the input
     could not be read), and `retries_exhausted` / `attempts_exhausted`
-    (the item could not complete after repeated interruptions).
+    (the item could not complete after repeated interruptions). Older
+    items may still report `result_too_large` from a previous result size limit.
     Job-level kinds: `timeout` (the job did not finish within 36 hours
     of creation).
     """

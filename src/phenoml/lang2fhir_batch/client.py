@@ -411,6 +411,8 @@ class Lang2FhirBatchClient:
         returned — a `DocumentMultiResponse` for a document item or a
         `CreateMultiResponse` for a create item.
 
+        If the download is interrupted, retry this GET to retrieve the complete result.
+
         Only a succeeded item has a result: an item that has not succeeded
         (pending, processing, or failed) is a `409`, and a result that has
         expired is a `404`.
@@ -898,6 +900,8 @@ class AsyncLang2FhirBatchClient:
         The body is the response the item's synchronous multi endpoint would have
         returned — a `DocumentMultiResponse` for a document item or a
         `CreateMultiResponse` for a create item.
+
+        If the download is interrupted, retry this GET to retrieve the complete result.
 
         Only a succeeded item has a result: an item that has not succeeded
         (pending, processing, or failed) is a `409`, and a result that has
