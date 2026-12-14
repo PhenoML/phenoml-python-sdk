@@ -23,6 +23,9 @@ if typing.TYPE_CHECKING:
     )
     from .create_multi_response_validation_passes_item_stats import CreateMultiResponseValidationPassesItemStats
     from .create_request_resource import CreateRequestResource
+    from .deidentify_text_entity import DeidentifyTextEntity
+    from .deidentify_text_entity_category import DeidentifyTextEntityCategory
+    from .deidentify_text_response import DeidentifyTextResponse
     from .document_config import DocumentConfig
     from .document_multi_request_detection_effort import DocumentMultiRequestDetectionEffort
     from .document_multi_request_validation_method import DocumentMultiRequestValidationMethod
@@ -60,6 +63,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CreateMultiResponseValidationPassesItemIssuesItemSeverity": ".create_multi_response_validation_passes_item_issues_item_severity",
     "CreateMultiResponseValidationPassesItemStats": ".create_multi_response_validation_passes_item_stats",
     "CreateRequestResource": ".create_request_resource",
+    "DeidentifyTextEntity": ".deidentify_text_entity",
+    "DeidentifyTextEntityCategory": ".deidentify_text_entity_category",
+    "DeidentifyTextResponse": ".deidentify_text_response",
     "DocumentConfig": ".document_config",
     "DocumentMultiRequestDetectionEffort": ".document_multi_request_detection_effort",
     "DocumentMultiRequestValidationMethod": ".document_multi_request_validation_method",
@@ -121,6 +127,9 @@ __all__ = [
     "CreateMultiResponseValidationPassesItemIssuesItemSeverity",
     "CreateMultiResponseValidationPassesItemStats",
     "CreateRequestResource",
+    "DeidentifyTextEntity",
+    "DeidentifyTextEntityCategory",
+    "DeidentifyTextResponse",
     "DocumentConfig",
     "DocumentMultiRequestDetectionEffort",
     "DocumentMultiRequestValidationMethod",

@@ -1,3 +1,12 @@
+## 20.2.0 - 2026-12-14
+### Added
+* **`client.lang2fhir.deidentify_text()`** — new alpha method that accepts plain text (up to 100,000 characters) and returns redacted text with the location and category of every replaced PHI range, following the HIPAA Safe Harbor method.
+* **`DeidentifyTextResponse`**, **`DeidentifyTextEntity`**, and **`DeidentifyTextEntityCategory`** — new Pydantic models and type alias exported from `phenoml.lang2fhir` supporting the `deidentify_text()` response, including `redacted_text`, an ordered non-overlapping `entities` list, and PHI category enumeration (`NAME`, `DATE`, `MRN`, `SSN`, `OTHER`).
+### Changed
+* **`client.lang2fhir.create()` and `client.lang2fhir.document()`** — docstrings updated to clarify partial-extraction semantics: `success` is `true` when at least one resource was extracted, and `bundle`/`resources` are null or empty when `success` is `false`.
+* **`client.lang2fhir.deidentify()`** — removed the statement that submitted documents and redacted output are not stored from the method docstring.
+* **`CreateMultiResponse.success`**, **`.bundle`**, and **`.resources`** — docstrings updated to reflect partial-extraction behavior consistent with `create()` and `document()`.
+
 ## 20.1.1 - 2026-12-09
 
 ### Changed
