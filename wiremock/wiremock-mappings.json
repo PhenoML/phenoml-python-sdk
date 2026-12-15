@@ -10485,47 +10485,13 @@
         }
       },
       "response": {
-        "status": 422,
-        "body": "{\n  \"key\": \"value\"\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "cdf43539-f054-44f4-815c-5503abfc9681",
-      "persistent": true,
-      "priority": 1,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "4dead609-6545-40bc-936a-76084b5ab938",
-      "name": "Extract multiple FHIR resources from text - default - lang2fhir.create_multi.5",
-      "request": {
-        "urlPathTemplate": "/lang2fhir/create/multi",
-        "method": "POST",
-        "headers": {
-          "Authorization": {
-            "matches": "Bearer .+"
-          },
-          "X-Test-Id": {
-            "equalTo": "lang2fhir.create_multi.5"
-          }
-        }
-      },
-      "response": {
         "status": 500,
         "body": "{\n  \"key\": \"value\"\n}",
         "headers": {
           "Content-Type": "application/json"
         }
       },
-      "uuid": "4dead609-6545-40bc-936a-76084b5ab938",
+      "uuid": "cdf43539-f054-44f4-815c-5503abfc9681",
       "persistent": true,
       "priority": 1,
       "metadata": {
@@ -11401,6 +11367,309 @@
         }
       },
       "uuid": "0c513bd2-3877-4a24-bac3-479e193e47a1",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "188036cc-c340-4e2f-8921-92fa9b088a31",
+      "name": "[Alpha] De-identify text - default",
+      "request": {
+        "urlPathTemplate": "/lang2fhir/deidentify/text",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"redacted_text\": \"[NAME] (MRN [MRN]) was seen on [DATE]2024 for type 2 diabetes.\",\n  \"entities\": [\n    {\n      \"start\": 0,\n      \"end\": 8,\n      \"category\": \"NAME\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "188036cc-c340-4e2f-8921-92fa9b088a31",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "6f52d4aa-f527-4038-a0ee-ffe6bf50fe70",
+      "name": "[Alpha] De-identify text - default - lang2fhir.deidentify_text.0",
+      "request": {
+        "urlPathTemplate": "/lang2fhir/deidentify/text",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "lang2fhir.deidentify_text.0"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"redacted_text\": \"[NAME] (MRN [MRN]) was seen on [DATE]2024 for type 2 diabetes.\",\n  \"entities\": [\n    {\n      \"start\": 0,\n      \"end\": 8,\n      \"category\": \"NAME\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "6f52d4aa-f527-4038-a0ee-ffe6bf50fe70",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "1158a680-5d55-4dcd-902c-c734473959c8",
+      "name": "[Alpha] De-identify text - default - lang2fhir.deidentify_text.1",
+      "request": {
+        "urlPathTemplate": "/lang2fhir/deidentify/text",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "lang2fhir.deidentify_text.1"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": "{\n  \"key\": \"value\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "1158a680-5d55-4dcd-902c-c734473959c8",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "69538e8d-0ad9-4ce6-ac25-be0590591410",
+      "name": "[Alpha] De-identify text - default - lang2fhir.deidentify_text.2",
+      "request": {
+        "urlPathTemplate": "/lang2fhir/deidentify/text",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "lang2fhir.deidentify_text.2"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\n  \"key\": \"value\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "69538e8d-0ad9-4ce6-ac25-be0590591410",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "56a020fc-2330-4034-a35b-39afbe42919f",
+      "name": "[Alpha] De-identify text - default - lang2fhir.deidentify_text.3",
+      "request": {
+        "urlPathTemplate": "/lang2fhir/deidentify/text",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "lang2fhir.deidentify_text.3"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": "{\n  \"key\": \"value\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "56a020fc-2330-4034-a35b-39afbe42919f",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "82cc00ab-9747-47c6-9111-4e318e5dde24",
+      "name": "[Alpha] De-identify text - default - lang2fhir.deidentify_text.4",
+      "request": {
+        "urlPathTemplate": "/lang2fhir/deidentify/text",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "lang2fhir.deidentify_text.4"
+          }
+        }
+      },
+      "response": {
+        "status": 413,
+        "body": "{\n  \"key\": \"value\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "82cc00ab-9747-47c6-9111-4e318e5dde24",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "1fe16a1b-76cc-4a10-a921-aeea3d585d18",
+      "name": "[Alpha] De-identify text - default - lang2fhir.deidentify_text.5",
+      "request": {
+        "urlPathTemplate": "/lang2fhir/deidentify/text",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "lang2fhir.deidentify_text.5"
+          }
+        }
+      },
+      "response": {
+        "status": 499,
+        "body": "{\n  \"key\": \"value\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "1fe16a1b-76cc-4a10-a921-aeea3d585d18",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "49cd7434-9ab6-4864-926b-c0a32e42e3e2",
+      "name": "[Alpha] De-identify text - default - lang2fhir.deidentify_text.6",
+      "request": {
+        "urlPathTemplate": "/lang2fhir/deidentify/text",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "lang2fhir.deidentify_text.6"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "body": "{\n  \"key\": \"value\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "49cd7434-9ab6-4864-926b-c0a32e42e3e2",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "646adaf5-3301-4ffd-905c-9a60032a78e3",
+      "name": "[Alpha] De-identify text - default - lang2fhir.deidentify_text.7",
+      "request": {
+        "urlPathTemplate": "/lang2fhir/deidentify/text",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "lang2fhir.deidentify_text.7"
+          }
+        }
+      },
+      "response": {
+        "status": 504,
+        "body": "{\n  \"key\": \"value\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "646adaf5-3301-4ffd-905c-9a60032a78e3",
       "persistent": true,
       "priority": 1,
       "metadata": {
@@ -17443,6 +17712,6 @@
     }
   ],
   "meta": {
-    "total": 461
+    "total": 469
   }
 }
