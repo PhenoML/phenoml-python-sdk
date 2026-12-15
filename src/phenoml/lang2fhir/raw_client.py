@@ -25,6 +25,7 @@ from .types.create_multi_request_detection_effort import CreateMultiRequestDetec
 from .types.create_multi_request_validation_method import CreateMultiRequestValidationMethod
 from .types.create_multi_response import CreateMultiResponse
 from .types.create_request_resource import CreateRequestResource
+from .types.deidentify_text_response import DeidentifyTextResponse
 from .types.document_config import DocumentConfig
 from .types.document_multi_request_detection_effort import DocumentMultiRequestDetectionEffort
 from .types.document_multi_request_validation_method import DocumentMultiRequestValidationMethod
@@ -192,6 +193,8 @@ class RawLang2FhirClient:
 
         **Patient identifier handling.** US Core requires `Patient.identifier` (a business identifier such as an MRN). Every Patient carries a synthetic identifier with `system: "urn:phenoml:lang2fhir-generated-id"` and a UUID `value`, so the bundle remains FHIR-valid and US Core conformant. A medical record number stated in the text is added with `system: "urn:phenoml:lang2fhir-document-mrn"`, and the `primary_patient` identifier is added as described above. Callers who need a tenant-specific namespace should rewrite these systems after extraction.
 
+        **Partial results.** Each resource is built on its own. A resource that can't be built, for example because the text doesn't give a field its profile requires, is left out of `bundle` and `resources`, and the others are returned with `success: true`; `message` reports how many failed, as in `Successfully extracted 5 resources (2 failed)`. When no resource can be built, the response is still `200`, with `success: false`, `bundle` set to null, an empty `resources` list, and a `message` giving how many failed, by kind, as in `Failed to create any resources: 2 failed (1 code_constraint_failed, 1 validation_failed)`.
+
         Parameters
         ----------
         text : str
@@ -292,17 +295,6 @@ class RawLang2FhirClient:
                 )
             if _response.status_code == 404:
                 raise NotFoundError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 422:
-                raise UnprocessableEntityError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
@@ -639,9 +631,13 @@ class RawLang2FhirClient:
 
         The complete JSON request body is limited to 32 MiB (33,554,432 bytes). The application enforces this whole-envelope limit, including base64-encoded document `content`.
 
+        On shared instances, each PDF can contain up to 10 pages. Every page in the uploaded PDF counts, including blank pages and pages that would be dropped by classification. PDFs above the limit receive `400`. PDFs whose pages cannot be read receive `422`. Neither rejection consumes credits.
+
         **Patient handling.** Every bundle contains exactly one Patient, and every clinical resource references it. When the document names its patient, the Patient is built from the document. When it names several patients, the Patient is the one `primary_patient` names, otherwise the one most of the document is about; the others are not represented as Patients. Otherwise it is built from `primary_patient` when supplied, or is an unidentified Patient carrying only a synthetic identifier. When the document names its patient, the `primary_patient` identifier is added to that Patient unless its name, birth date, or gender contradicts the document's; the response `message` says whether it was added or did not match.
 
         **Patient identifier handling.** US Core requires `Patient.identifier` (a business identifier such as an MRN). Every Patient carries a synthetic identifier with `system: "urn:phenoml:lang2fhir-generated-id"` and a UUID `value`, so the bundle remains FHIR-valid and US Core conformant. A medical record number stated in the document is added with `system: "urn:phenoml:lang2fhir-document-mrn"`, and the `primary_patient` identifier is added as described above. Callers who need a tenant-specific namespace should rewrite these systems after extraction.
+
+        **Partial results.** Each resource is built on its own. A resource that can't be built, for example because the text doesn't give a field its profile requires, is left out of `bundle` and `resources`, and the others are returned with `success: true`; `message` reports how many failed, as in `Successfully extracted 5 resources (2 failed)`. When no resource can be built, the response is still `200`, with `success: false`, `bundle` set to null, an empty `resources` list, and a `message` giving how many failed, by kind, as in `Failed to create any resources: 2 failed (1 code_constraint_failed, 1 validation_failed)`.
 
         **Page classification (optional).** By default, every page with extracted text is used for extraction, and the response omits `page_classifications`. To classify pages so they can be grouped or dropped before extraction, set `config.split_classifications`. An empty list is the same as omitting it.
 
@@ -872,8 +868,7 @@ class RawLang2FhirClient:
 
         Upload the document as the `file` part of a `multipart/form-data` request. The
         response body is the redacted document as an image-only PDF (`application/pdf`)
-        with one page per input page and no text layer. The submitted document and the
-        redacted output are not stored.
+        with one page per input page and no text layer.
 
         The complete request body is limited to 32 MiB (33,554,432 bytes).
 
@@ -1002,6 +997,161 @@ class RawLang2FhirClient:
                 raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
             yield _stream()
+
+    def deidentify_text(
+        self, *, text: str, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[DeidentifyTextResponse]:
+        """
+        **Alpha — under development, use at your own risk.** De-identification is
+        under active development and has not been validated. Request parameters,
+        response shape, and results may change between releases. Do not rely on it
+        as your sole means of de-identification or for production workloads.
+
+        Available on dedicated instances only.
+
+        Redaction follows the HIPAA Privacy Rule's Safe Harbor method
+        (45 CFR 164.514(b)(2)) and targets the identifiers it lists. The output is
+        not certified as de-identified under HIPAA. Before treating text as
+        de-identified, you remain responsible for reviewing it and for confirming
+        that no remaining information could identify the individual.
+
+        Finds protected health information (PHI) in plain text and returns the text
+        with each identifier replaced by its category in brackets (for example,
+        `[NAME]`), along with the location and category of every replaced range.
+        Replaced identifiers include names, dates, addresses and other locations, ZIP
+        codes, organizations, phone numbers, email addresses, URLs, IP addresses, Social
+        Security numbers, medical record numbers, and other identifying numbers. Some
+        content stays readable:
+        - Clinical content, such as test names, results, diagnoses, and medications, is not intended to be redacted.
+        - Names and addresses of clinicians and care facilities are not intended to be redacted.
+        - The year of a date stays readable unless it could indicate an age over 89.
+        - Ages under 90 stay readable.
+
+        Detection favors catching every identifier over preserving surrounding content,
+        so some non-identifying text may also be replaced.
+
+        Text is limited to 100,000 characters (Unicode code points).
+
+        Parameters
+        ----------
+        text : str
+            The text to de-identify, at most 100,000 characters.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[DeidentifyTextResponse]
+            The redacted text and the replaced ranges
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "lang2fhir/deidentify/text",
+            method="POST",
+            json={
+                "text": text,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    DeidentifyTextResponse,
+                    parse_obj_as(
+                        type_=DeidentifyTextResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 413:
+                raise ContentTooLargeError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 499:
+                raise ClientClosedRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 504:
+                raise GatewayTimeoutError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
 
 class AsyncRawLang2FhirClient:
@@ -1156,6 +1306,8 @@ class AsyncRawLang2FhirClient:
 
         **Patient identifier handling.** US Core requires `Patient.identifier` (a business identifier such as an MRN). Every Patient carries a synthetic identifier with `system: "urn:phenoml:lang2fhir-generated-id"` and a UUID `value`, so the bundle remains FHIR-valid and US Core conformant. A medical record number stated in the text is added with `system: "urn:phenoml:lang2fhir-document-mrn"`, and the `primary_patient` identifier is added as described above. Callers who need a tenant-specific namespace should rewrite these systems after extraction.
 
+        **Partial results.** Each resource is built on its own. A resource that can't be built, for example because the text doesn't give a field its profile requires, is left out of `bundle` and `resources`, and the others are returned with `success: true`; `message` reports how many failed, as in `Successfully extracted 5 resources (2 failed)`. When no resource can be built, the response is still `200`, with `success: false`, `bundle` set to null, an empty `resources` list, and a `message` giving how many failed, by kind, as in `Failed to create any resources: 2 failed (1 code_constraint_failed, 1 validation_failed)`.
+
         Parameters
         ----------
         text : str
@@ -1256,17 +1408,6 @@ class AsyncRawLang2FhirClient:
                 )
             if _response.status_code == 404:
                 raise NotFoundError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 422:
-                raise UnprocessableEntityError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         typing.Any,
@@ -1603,9 +1744,13 @@ class AsyncRawLang2FhirClient:
 
         The complete JSON request body is limited to 32 MiB (33,554,432 bytes). The application enforces this whole-envelope limit, including base64-encoded document `content`.
 
+        On shared instances, each PDF can contain up to 10 pages. Every page in the uploaded PDF counts, including blank pages and pages that would be dropped by classification. PDFs above the limit receive `400`. PDFs whose pages cannot be read receive `422`. Neither rejection consumes credits.
+
         **Patient handling.** Every bundle contains exactly one Patient, and every clinical resource references it. When the document names its patient, the Patient is built from the document. When it names several patients, the Patient is the one `primary_patient` names, otherwise the one most of the document is about; the others are not represented as Patients. Otherwise it is built from `primary_patient` when supplied, or is an unidentified Patient carrying only a synthetic identifier. When the document names its patient, the `primary_patient` identifier is added to that Patient unless its name, birth date, or gender contradicts the document's; the response `message` says whether it was added or did not match.
 
         **Patient identifier handling.** US Core requires `Patient.identifier` (a business identifier such as an MRN). Every Patient carries a synthetic identifier with `system: "urn:phenoml:lang2fhir-generated-id"` and a UUID `value`, so the bundle remains FHIR-valid and US Core conformant. A medical record number stated in the document is added with `system: "urn:phenoml:lang2fhir-document-mrn"`, and the `primary_patient` identifier is added as described above. Callers who need a tenant-specific namespace should rewrite these systems after extraction.
+
+        **Partial results.** Each resource is built on its own. A resource that can't be built, for example because the text doesn't give a field its profile requires, is left out of `bundle` and `resources`, and the others are returned with `success: true`; `message` reports how many failed, as in `Successfully extracted 5 resources (2 failed)`. When no resource can be built, the response is still `200`, with `success: false`, `bundle` set to null, an empty `resources` list, and a `message` giving how many failed, by kind, as in `Failed to create any resources: 2 failed (1 code_constraint_failed, 1 validation_failed)`.
 
         **Page classification (optional).** By default, every page with extracted text is used for extraction, and the response omits `page_classifications`. To classify pages so they can be grouped or dropped before extraction, set `config.split_classifications`. An empty list is the same as omitting it.
 
@@ -1836,8 +1981,7 @@ class AsyncRawLang2FhirClient:
 
         Upload the document as the `file` part of a `multipart/form-data` request. The
         response body is the redacted document as an image-only PDF (`application/pdf`)
-        with one page per input page and no text layer. The submitted document and the
-        redacted output are not stored.
+        with one page per input page and no text layer.
 
         The complete request body is limited to 32 MiB (33,554,432 bytes).
 
@@ -1967,3 +2111,158 @@ class AsyncRawLang2FhirClient:
                 raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
             yield await _stream()
+
+    async def deidentify_text(
+        self, *, text: str, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[DeidentifyTextResponse]:
+        """
+        **Alpha — under development, use at your own risk.** De-identification is
+        under active development and has not been validated. Request parameters,
+        response shape, and results may change between releases. Do not rely on it
+        as your sole means of de-identification or for production workloads.
+
+        Available on dedicated instances only.
+
+        Redaction follows the HIPAA Privacy Rule's Safe Harbor method
+        (45 CFR 164.514(b)(2)) and targets the identifiers it lists. The output is
+        not certified as de-identified under HIPAA. Before treating text as
+        de-identified, you remain responsible for reviewing it and for confirming
+        that no remaining information could identify the individual.
+
+        Finds protected health information (PHI) in plain text and returns the text
+        with each identifier replaced by its category in brackets (for example,
+        `[NAME]`), along with the location and category of every replaced range.
+        Replaced identifiers include names, dates, addresses and other locations, ZIP
+        codes, organizations, phone numbers, email addresses, URLs, IP addresses, Social
+        Security numbers, medical record numbers, and other identifying numbers. Some
+        content stays readable:
+        - Clinical content, such as test names, results, diagnoses, and medications, is not intended to be redacted.
+        - Names and addresses of clinicians and care facilities are not intended to be redacted.
+        - The year of a date stays readable unless it could indicate an age over 89.
+        - Ages under 90 stay readable.
+
+        Detection favors catching every identifier over preserving surrounding content,
+        so some non-identifying text may also be replaced.
+
+        Text is limited to 100,000 characters (Unicode code points).
+
+        Parameters
+        ----------
+        text : str
+            The text to de-identify, at most 100,000 characters.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[DeidentifyTextResponse]
+            The redacted text and the replaced ranges
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "lang2fhir/deidentify/text",
+            method="POST",
+            json={
+                "text": text,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    DeidentifyTextResponse,
+                    parse_obj_as(
+                        type_=DeidentifyTextResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 413:
+                raise ContentTooLargeError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 499:
+                raise ClientClosedRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 504:
+                raise GatewayTimeoutError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
