@@ -173,17 +173,34 @@ class Fhir2OmopClient:
         Observation values on other tables are preserved without concept resolution.
         Those entries omit `omop_field` and have `selected: false`.
 
+        A single coding with a missing system can be identified when its code
+        and display uniquely match a source concept from a supported code
+        system in the selected vocabulary release. Code matching respects
+        vocabulary-specific spellings, including hyphenated NDC and colon-form
+        HPO codes. The display must match a concept name or English synonym up
+        to case and whitespace. Competing matches across vocabularies prevent
+        inference. The field's own rules still apply, including Route
+        eligibility and contextual allergy interpretation. Direct mappings
+        require one eligible standard OMOP concept.
+        Mapping evidence reports `resolution.inferred_source_system` separately
+        from the submitted coding. A coding mapped through an inferred system
+        reports `mapping_status: MAPPED` and any corresponding OMOP source
+        concept ID is 0. The resolution path can still identify the vocabulary
+        concept used for the mapping.
+
         Supported primary clinical concepts, specimen material, and unresolved
         coded Observation results can use semantic mapping from descriptive text.
         CodeableConcept text takes precedence over coding display; bare codes do
-        not supply descriptions. Deterministic mappings take precedence, and
-        ambiguous or domain-mismatched results are not reinterpreted. Inference
+        not supply descriptions. Deterministic mappings take precedence.
+        Semantic mapping can still run when an inferred source system yields
+        no selected target. Ambiguity or a domain mismatch for an explicitly
+        supplied system stops resolution. Semantic inference
         requires one validated, equivalent active standard concept valid for the
         destination; a broader crosswalk target does not validate a suggestion.
         Units, routes, visits, demographics, specialties, collection sites, and
         contextual allergy findings follow their separate policies.
 
-        Inferred results have `resolution.semantic_mapping.status: MAPPED` in
+        Successful semantic mappings have `resolution.semantic_mapping.status: MAPPED` in
         their linked mappings; unsuccessful attempts report `UNMAPPED` with
         concept ID 0. Original coding is preserved and no source coding is invented.
         Successful inference does not remove uncertain-status review reasons.
@@ -421,9 +438,18 @@ class Fhir2OmopClient:
         For Observation rows placed in Measurement or Observation, numeric Quantity,
         Integer, and numeric-looking String values populate `value_as_number`.
         Comparators are represented only by Measurement.operator_concept_id.
-        valueQuantity.value and valueInteger accept JSON numbers. Finite numeric
-        valueString results are interpreted equivalently, including optional
-        comparators, while preserving the original text in value_source_value.
+        `valueInteger` uses a JSON number. If `valueQuantity.value` is sent as a
+        string containing a single finite JSON number, the magnitude populates
+        `value_as_number`. Surrounding whitespace is allowed. The original text
+        stays in `value_source_value` and a row-linked `DERIVED` diagnostic
+        identifies `valueQuantity.value`. Quantity comparators are read from
+        `valueQuantity.comparator`. If the selected Quantity has a string magnitude
+        that cannot be parsed as a number, the response keeps the text in
+        `value_source_value` and includes a row-linked `UNSUPPORTED` diagnostic.
+        The response omits `value_as_number` and, on Observation rows,
+        `value_as_string`.
+        Finite numeric `valueString` results can include a comparator prefix
+        and retain the original text in `value_source_value`.
         Other non-coded values populate Observation.value_as_string or
         Measurement.value_source_value. Coded valueCodeableConcept results resolve
         to `value_as_concept_id` using active standard concepts from any domain;
@@ -899,17 +925,34 @@ class AsyncFhir2OmopClient:
         Observation values on other tables are preserved without concept resolution.
         Those entries omit `omop_field` and have `selected: false`.
 
+        A single coding with a missing system can be identified when its code
+        and display uniquely match a source concept from a supported code
+        system in the selected vocabulary release. Code matching respects
+        vocabulary-specific spellings, including hyphenated NDC and colon-form
+        HPO codes. The display must match a concept name or English synonym up
+        to case and whitespace. Competing matches across vocabularies prevent
+        inference. The field's own rules still apply, including Route
+        eligibility and contextual allergy interpretation. Direct mappings
+        require one eligible standard OMOP concept.
+        Mapping evidence reports `resolution.inferred_source_system` separately
+        from the submitted coding. A coding mapped through an inferred system
+        reports `mapping_status: MAPPED` and any corresponding OMOP source
+        concept ID is 0. The resolution path can still identify the vocabulary
+        concept used for the mapping.
+
         Supported primary clinical concepts, specimen material, and unresolved
         coded Observation results can use semantic mapping from descriptive text.
         CodeableConcept text takes precedence over coding display; bare codes do
-        not supply descriptions. Deterministic mappings take precedence, and
-        ambiguous or domain-mismatched results are not reinterpreted. Inference
+        not supply descriptions. Deterministic mappings take precedence.
+        Semantic mapping can still run when an inferred source system yields
+        no selected target. Ambiguity or a domain mismatch for an explicitly
+        supplied system stops resolution. Semantic inference
         requires one validated, equivalent active standard concept valid for the
         destination; a broader crosswalk target does not validate a suggestion.
         Units, routes, visits, demographics, specialties, collection sites, and
         contextual allergy findings follow their separate policies.
 
-        Inferred results have `resolution.semantic_mapping.status: MAPPED` in
+        Successful semantic mappings have `resolution.semantic_mapping.status: MAPPED` in
         their linked mappings; unsuccessful attempts report `UNMAPPED` with
         concept ID 0. Original coding is preserved and no source coding is invented.
         Successful inference does not remove uncertain-status review reasons.
@@ -1147,9 +1190,18 @@ class AsyncFhir2OmopClient:
         For Observation rows placed in Measurement or Observation, numeric Quantity,
         Integer, and numeric-looking String values populate `value_as_number`.
         Comparators are represented only by Measurement.operator_concept_id.
-        valueQuantity.value and valueInteger accept JSON numbers. Finite numeric
-        valueString results are interpreted equivalently, including optional
-        comparators, while preserving the original text in value_source_value.
+        `valueInteger` uses a JSON number. If `valueQuantity.value` is sent as a
+        string containing a single finite JSON number, the magnitude populates
+        `value_as_number`. Surrounding whitespace is allowed. The original text
+        stays in `value_source_value` and a row-linked `DERIVED` diagnostic
+        identifies `valueQuantity.value`. Quantity comparators are read from
+        `valueQuantity.comparator`. If the selected Quantity has a string magnitude
+        that cannot be parsed as a number, the response keeps the text in
+        `value_source_value` and includes a row-linked `UNSUPPORTED` diagnostic.
+        The response omits `value_as_number` and, on Observation rows,
+        `value_as_string`.
+        Finite numeric `valueString` results can include a comparator prefix
+        and retain the original text in `value_source_value`.
         Other non-coded values populate Observation.value_as_string or
         Measurement.value_source_value. Coded valueCodeableConcept results resolve
         to `value_as_concept_id` using active standard concepts from any domain;
