@@ -1,3 +1,24 @@
+## 20.2.1 - 2026-12-16
+* fix: clarify valueQuantity string parsing behavior in fhir2omop docs
+* Update docstrings across fhir2omop sync/async clients (both typed and
+* raw) to precisely describe how `valueQuantity.value` string inputs are
+* handled during OMOP mapping, including new DERIVED and UNSUPPORTED
+* diagnostic codes. Also remove the bundled openapi.json from the sdist/
+* wheel package manifest.
+* Key changes:
+* Clarify that `valueQuantity.value` may be sent as a string containing
+* a single finite JSON number; the magnitude populates `value_as_number`
+* and a row-linked `DERIVED` diagnostic is emitted
+* Document that an unparseable string magnitude yields an `UNSUPPORTED`
+* diagnostic and omits `value_as_number` (and `value_as_string` on
+* Observation rows)
+* Update `ReferenceDiagnostic` class docstring to reflect new
+* `observation_quantity_string_parsed` and
+* `observation_quantity_string_unparseable` reason codes
+* Remove `src/phenoml/openapi/openapi.json` from pyproject.toml package
+* includes
+* 🌿 Generated with Fern
+
 ## 20.2.0 - 2026-12-15
 ### Added
 * **`client.lang2fhir.deidentify_text()`** — new alpha method (sync and async) that finds PHI in plain text and returns redacted text with each identifier replaced by its bracketed category label; available on dedicated instances only.

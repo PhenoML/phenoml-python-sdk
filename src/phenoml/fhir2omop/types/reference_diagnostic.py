@@ -9,8 +9,8 @@ from .reference_diagnostic_outcome import ReferenceDiagnosticOutcome
 
 class ReferenceDiagnostic(UniversalBaseModel):
     """
-    Explains source data or reference issues and identifies Encounter-derived
-    NOTE dates. omop_table and
+    Explains source data or reference issues and reports values derived from
+    supplied data. omop_table and
     omop_id identify the affected emitted row, not a rejected target; both are
     omitted when no affected row is emitted. Multiple source resources can link
     to one row. IDs are local to this response.
@@ -63,7 +63,11 @@ class ReferenceDiagnostic(UniversalBaseModel):
     """
     Explanation of the condition and its effect on mapping. Resource-specific
     reason codes can be followed by `; ` and explanatory text; match these
-    codes as prefixes rather than whole strings. Collection timing uses
+    codes as prefixes rather than whole strings.
+    Observation Quantity strings use `observation_quantity_string_parsed`
+    when the magnitude is recovered or `observation_quantity_string_unparseable`
+    when the magnitude is omitted.
+    Collection timing uses
     specimen_collection_date_missing, specimen_collection_date_partial,
     specimen_collection_date_unusable, or specimen_collection_multiple_forms.
     Dispensing timing uses medication_dispense_handover_missing,

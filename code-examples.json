@@ -2,8 +2,8 @@
   "metadata": {
     "language": "python",
     "packageName": "phenoml",
-    "sdkVersion": "20.2.0",
-    "specCommit": "a916d9184d213785eed95bf627aab2b332a5d8aa",
+    "sdkVersion": "20.2.1",
+    "specCommit": "0f7e3a4fd23fd673c5e8504814fdb9fa2fd2ee5c",
     "generatorName": "fernapi/fern-python-sdk"
   },
   "renderRules": {
