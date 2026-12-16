@@ -26,6 +26,8 @@ if typing.TYPE_CHECKING:
     from .device_exposure_row import DeviceExposureRow
     from .dropped_resource import DroppedResource
     from .drug_exposure_row import DrugExposureRow
+    from .inferred_source_system import InferredSourceSystem
+    from .inferred_source_system_evidence import InferredSourceSystemEvidence
     from .location_row import LocationRow
     from .mapping_entry import MappingEntry
     from .mapping_entry_mapping_status import MappingEntryMappingStatus
@@ -110,6 +112,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "DeviceExposureRow": ".device_exposure_row",
     "DroppedResource": ".dropped_resource",
     "DrugExposureRow": ".drug_exposure_row",
+    "InferredSourceSystem": ".inferred_source_system",
+    "InferredSourceSystemEvidence": ".inferred_source_system_evidence",
     "LocationRow": ".location_row",
     "MappingEntry": ".mapping_entry",
     "MappingEntryMappingStatus": ".mapping_entry_mapping_status",
@@ -218,6 +222,8 @@ __all__ = [
     "DeviceExposureRow",
     "DroppedResource",
     "DrugExposureRow",
+    "InferredSourceSystem",
+    "InferredSourceSystemEvidence",
     "LocationRow",
     "MappingEntry",
     "MappingEntryMappingStatus",
