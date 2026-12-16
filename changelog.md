@@ -1,3 +1,11 @@
+## 20.3.0 - 2026-12-16
+### Added
+* **`InferredSourceSystem`** — new Pydantic model exported from `phenoml.fhir2omop` representing the FHIR code system URI inferred for a submitted coding that has no `system` field, along with the evidence that confirmed its display.
+* **`InferredSourceSystemEvidence`** — new type alias exported from `phenoml.fhir2omop` indicating whether the display matched a source concept name (`CONCEPT_NAME`) or an English synonym (`CONCEPT_SYNONYM`).
+* **`MappingResolution.inferred_source_system`** — new optional field that carries the `InferredSourceSystem` result when a coding's system was inferred rather than explicitly supplied.
+### Changed
+* **`client.fhir2omop.create()` and `client.fhir2omop.create_multi()`** — documentation updated to describe source-system inference for codings with a missing system, clarified `valueQuantity.value` string-parsing behaviour (including row-linked `DERIVED` and `UNSUPPORTED` diagnostics), and added `observation_quantity_string_parsed` / `observation_quantity_string_unparseable` reason codes to `ReferenceDiagnostic`.
+
 ## 20.2.0 - 2026-12-15
 ### Added
 * **`client.lang2fhir.deidentify_text()`** — new alpha method (sync and async) that finds PHI in plain text and returns redacted text with each identifier replaced by its bracketed category label; available on dedicated instances only.

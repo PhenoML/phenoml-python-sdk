@@ -5,6 +5,7 @@ import typing
 import pydantic
 from ...core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .allergy_mapping_resolution import AllergyMappingResolution
+from .inferred_source_system import InferredSourceSystem
 from .mapping_path import MappingPath
 from .mapping_resolution_reason_code import MappingResolutionReasonCode
 from .mapping_resolution_status import MappingResolutionStatus
@@ -25,6 +26,7 @@ class MappingResolution(UniversalBaseModel):
     """
 
     semantic_mapping: typing.Optional[SemanticMappingResult] = None
+    inferred_source_system: typing.Optional[InferredSourceSystem] = None
     specialty_resolution: typing.Optional[SpecialtyResolution] = None
     source_text: typing.Optional[str] = pydantic.Field(default=None)
     """
