@@ -2,8 +2,8 @@
   "metadata": {
     "language": "python",
     "packageName": "phenoml",
-    "sdkVersion": "20.1.1",
-    "specCommit": "187b768dc3f2eda82c211c214e426a63985aae60",
+    "sdkVersion": "20.2.0",
+    "specCommit": "a916d9184d213785eed95bf627aab2b332a5d8aa",
     "generatorName": "fernapi/fern-python-sdk"
   },
   "renderRules": {
@@ -2858,6 +2858,31 @@
       "render": {
         "callTemplate": "client.lang2fhir.deidentify()",
         "params": []
+      }
+    },
+    "POST /lang2fhir/deidentify/text": {
+      "httpMethod": "POST",
+      "httpPath": "/lang2fhir/deidentify/text",
+      "request": {
+        "body": null
+      },
+      "response": {
+        "body": null
+      },
+      "render": {
+        "callTemplate": "client.lang2fhir.deidentify_text({{__body__}})",
+        "params": [],
+        "body": {
+          "fieldSeparator": ", ",
+          "fields": [
+            {
+              "jsonKey": "text",
+              "fieldTemplate": "text={{value}}",
+              "kind": "string",
+              "required": true
+            }
+          ]
+        }
       }
     },
     "GET /fhir2summary/templates": {

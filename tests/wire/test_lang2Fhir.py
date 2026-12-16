@@ -5,6 +5,7 @@ from phenoml.core.jsonable_encoder import jsonable_encoder
 from phenoml.lang2fhir import (
     BadRequestError,
     ClientClosedRequestError,
+    ContentTooLargeError,
     DocumentConfig,
     ForbiddenError,
     GatewayTimeoutError,
@@ -165,22 +166,9 @@ def test_lang2Fhir_create_multi_throws_not_found_error() -> None:
     verify_request_count(test_id, "POST", "/lang2fhir/create/multi", None, 1)
 
 
-def test_lang2Fhir_create_multi_throws_unprocessable_entity_error() -> None:
-    """Test createMulti endpoint error response (UnprocessableEntityError) with WireMock"""
-    test_id = "lang2fhir.create_multi.4"
-    client = get_client(test_id)
-    with pytest.raises(UnprocessableEntityError) as exc_info:
-        client.lang2fhir.create_multi(
-            text="text",
-        )
-    assert exc_info.value.status_code == 422
-    assert jsonable_encoder(exc_info.value.body) == {"key": "value"}
-    verify_request_count(test_id, "POST", "/lang2fhir/create/multi", None, 1)
-
-
 def test_lang2Fhir_create_multi_throws_internal_server_error() -> None:
     """Test createMulti endpoint error response (InternalServerError) with WireMock"""
-    test_id = "lang2fhir.create_multi.5"
+    test_id = "lang2fhir.create_multi.4"
     client = get_client(test_id)
     with pytest.raises(InternalServerError) as exc_info:
         client.lang2fhir.create_multi(
@@ -523,3 +511,104 @@ def test_lang2Fhir_document_multi_throws_gateway_timeout_error() -> None:
     assert exc_info.value.status_code == 504
     assert jsonable_encoder(exc_info.value.body) == {"key": "value"}
     verify_request_count(test_id, "POST", "/lang2fhir/document/multi", None, 1)
+
+
+def test_lang2Fhir_deidentify_text() -> None:
+    """Test deidentifyText endpoint with WireMock"""
+    test_id = "lang2fhir.deidentify_text.0"
+    client = get_client(test_id)
+    client.lang2fhir.deidentify_text(
+        text="Jane Doe (MRN 4417392) was seen on 03/04/2024 for type 2 diabetes.",
+    )
+    verify_request_count(test_id, "POST", "/lang2fhir/deidentify/text", None, 1)
+
+
+def test_lang2Fhir_deidentify_text_throws_bad_request_error() -> None:
+    """Test deidentifyText endpoint error response (BadRequestError) with WireMock"""
+    test_id = "lang2fhir.deidentify_text.1"
+    client = get_client(test_id)
+    with pytest.raises(BadRequestError) as exc_info:
+        client.lang2fhir.deidentify_text(
+            text="text",
+        )
+    assert exc_info.value.status_code == 400
+    assert jsonable_encoder(exc_info.value.body) == {"key": "value"}
+    verify_request_count(test_id, "POST", "/lang2fhir/deidentify/text", None, 1)
+
+
+def test_lang2Fhir_deidentify_text_throws_unauthorized_error() -> None:
+    """Test deidentifyText endpoint error response (UnauthorizedError) with WireMock"""
+    test_id = "lang2fhir.deidentify_text.2"
+    client = get_client(test_id)
+    with pytest.raises(UnauthorizedError) as exc_info:
+        client.lang2fhir.deidentify_text(
+            text="text",
+        )
+    assert exc_info.value.status_code == 401
+    assert jsonable_encoder(exc_info.value.body) == {"key": "value"}
+    verify_request_count(test_id, "POST", "/lang2fhir/deidentify/text", None, 1)
+
+
+def test_lang2Fhir_deidentify_text_throws_forbidden_error() -> None:
+    """Test deidentifyText endpoint error response (ForbiddenError) with WireMock"""
+    test_id = "lang2fhir.deidentify_text.3"
+    client = get_client(test_id)
+    with pytest.raises(ForbiddenError) as exc_info:
+        client.lang2fhir.deidentify_text(
+            text="text",
+        )
+    assert exc_info.value.status_code == 403
+    assert jsonable_encoder(exc_info.value.body) == {"key": "value"}
+    verify_request_count(test_id, "POST", "/lang2fhir/deidentify/text", None, 1)
+
+
+def test_lang2Fhir_deidentify_text_throws_content_too_large_error() -> None:
+    """Test deidentifyText endpoint error response (ContentTooLargeError) with WireMock"""
+    test_id = "lang2fhir.deidentify_text.4"
+    client = get_client(test_id)
+    with pytest.raises(ContentTooLargeError) as exc_info:
+        client.lang2fhir.deidentify_text(
+            text="text",
+        )
+    assert exc_info.value.status_code == 413
+    assert jsonable_encoder(exc_info.value.body) == {"key": "value"}
+    verify_request_count(test_id, "POST", "/lang2fhir/deidentify/text", None, 1)
+
+
+def test_lang2Fhir_deidentify_text_throws_client_closed_request_error() -> None:
+    """Test deidentifyText endpoint error response (ClientClosedRequestError) with WireMock"""
+    test_id = "lang2fhir.deidentify_text.5"
+    client = get_client(test_id)
+    with pytest.raises(ClientClosedRequestError) as exc_info:
+        client.lang2fhir.deidentify_text(
+            text="text",
+        )
+    assert exc_info.value.status_code == 499
+    assert jsonable_encoder(exc_info.value.body) == {"key": "value"}
+    verify_request_count(test_id, "POST", "/lang2fhir/deidentify/text", None, 1)
+
+
+def test_lang2Fhir_deidentify_text_throws_internal_server_error() -> None:
+    """Test deidentifyText endpoint error response (InternalServerError) with WireMock"""
+    test_id = "lang2fhir.deidentify_text.6"
+    client = get_client(test_id)
+    with pytest.raises(InternalServerError) as exc_info:
+        client.lang2fhir.deidentify_text(
+            text="text",
+        )
+    assert exc_info.value.status_code == 500
+    assert jsonable_encoder(exc_info.value.body) == {"key": "value"}
+    verify_request_count(test_id, "POST", "/lang2fhir/deidentify/text", None, 1)
+
+
+def test_lang2Fhir_deidentify_text_throws_gateway_timeout_error() -> None:
+    """Test deidentifyText endpoint error response (GatewayTimeoutError) with WireMock"""
+    test_id = "lang2fhir.deidentify_text.7"
+    client = get_client(test_id)
+    with pytest.raises(GatewayTimeoutError) as exc_info:
+        client.lang2fhir.deidentify_text(
+            text="text",
+        )
+    assert exc_info.value.status_code == 504
+    assert jsonable_encoder(exc_info.value.body) == {"key": "value"}
+    verify_request_count(test_id, "POST", "/lang2fhir/deidentify/text", None, 1)

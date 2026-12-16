@@ -1,3 +1,12 @@
+## 20.2.0 - 2026-12-15
+### Added
+* **`client.lang2fhir.deidentify_text()`** — new alpha method (sync and async) that finds PHI in plain text and returns redacted text with each identifier replaced by its bracketed category label; available on dedicated instances only.
+* **`DeidentifyTextResponse`**, **`DeidentifyTextEntity`**, and **`DeidentifyTextEntityCategory`** — new Pydantic models exported from `phenoml.lang2fhir` representing the de-identification response, individual replaced spans, and the 15 supported PHI category values respectively.
+### Changed
+* **`client.lang2fhir.create()` and `client.lang2fhir.create_multi()`** — documentation updated to describe partial-result behavior: successfully built resources are returned with `success: true` while a fully failed extraction returns `200` with `success: false`.
+* **`CreateMultiResponse.success`**, **`.bundle`**, and **`.resources`** — field documentation updated to reflect partial-results semantics (`bundle` is null and `resources` is empty when `success` is false).
+* **`client.lang2fhir.document()` and `client.lang2fhir.document_multi()`** — documentation updated to note the 10-page PDF limit on shared instances; oversized PDFs return `400` and unreadable PDFs return `422`, neither consuming credits.
+
 ## 20.1.1 - 2026-12-09
 
 ### Changed
