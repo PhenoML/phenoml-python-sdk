@@ -421,9 +421,18 @@ class Fhir2OmopClient:
         For Observation rows placed in Measurement or Observation, numeric Quantity,
         Integer, and numeric-looking String values populate `value_as_number`.
         Comparators are represented only by Measurement.operator_concept_id.
-        valueQuantity.value and valueInteger accept JSON numbers. Finite numeric
-        valueString results are interpreted equivalently, including optional
-        comparators, while preserving the original text in value_source_value.
+        `valueInteger` uses a JSON number. If `valueQuantity.value` is sent as a
+        string containing a single finite JSON number, the magnitude populates
+        `value_as_number`. Surrounding whitespace is allowed. The original text
+        stays in `value_source_value` and a row-linked `DERIVED` diagnostic
+        identifies `valueQuantity.value`. Quantity comparators are read from
+        `valueQuantity.comparator`. If the selected Quantity has a string magnitude
+        that cannot be parsed as a number, the response keeps the text in
+        `value_source_value` and includes a row-linked `UNSUPPORTED` diagnostic.
+        The response omits `value_as_number` and, on Observation rows,
+        `value_as_string`.
+        Finite numeric `valueString` results can include a comparator prefix
+        and retain the original text in `value_source_value`.
         Other non-coded values populate Observation.value_as_string or
         Measurement.value_source_value. Coded valueCodeableConcept results resolve
         to `value_as_concept_id` using active standard concepts from any domain;
@@ -1147,9 +1156,18 @@ class AsyncFhir2OmopClient:
         For Observation rows placed in Measurement or Observation, numeric Quantity,
         Integer, and numeric-looking String values populate `value_as_number`.
         Comparators are represented only by Measurement.operator_concept_id.
-        valueQuantity.value and valueInteger accept JSON numbers. Finite numeric
-        valueString results are interpreted equivalently, including optional
-        comparators, while preserving the original text in value_source_value.
+        `valueInteger` uses a JSON number. If `valueQuantity.value` is sent as a
+        string containing a single finite JSON number, the magnitude populates
+        `value_as_number`. Surrounding whitespace is allowed. The original text
+        stays in `value_source_value` and a row-linked `DERIVED` diagnostic
+        identifies `valueQuantity.value`. Quantity comparators are read from
+        `valueQuantity.comparator`. If the selected Quantity has a string magnitude
+        that cannot be parsed as a number, the response keeps the text in
+        `value_source_value` and includes a row-linked `UNSUPPORTED` diagnostic.
+        The response omits `value_as_number` and, on Observation rows,
+        `value_as_string`.
+        Finite numeric `valueString` results can include a comparator prefix
+        and retain the original text in `value_source_value`.
         Other non-coded values populate Observation.value_as_string or
         Measurement.value_source_value. Coded valueCodeableConcept results resolve
         to `value_as_concept_id` using active standard concepts from any domain;
