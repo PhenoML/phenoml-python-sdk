@@ -1,3 +1,13 @@
+## 20.3.1 - 2026-12-17
+* chore: update ResourceReview docstring and remove openapi.json packaging
+* Minor internal maintenance: replace "LLM" with "model" in the
+* ResourceReview docstring and drop the openapi.json file from the
+* sdist/wheel package includes in pyproject.toml.
+* Key changes:
+* Remove openapi.json from pyproject.toml sdist/wheel includes
+* Update ResourceReview docstring: replace "an LLM checks" with "a model checks"
+* 🌿 Generated with Fern
+
 ## 20.3.0 - 2026-12-16
 ### Added
 * **`InferredSourceSystem`** — new Pydantic model exported from `phenoml.fhir2omop` representing the FHIR code system URI inferred for a submitted coding that has no `system` field, along with the evidence that confirmed its display.
