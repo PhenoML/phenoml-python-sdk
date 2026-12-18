@@ -20,6 +20,6 @@ jobs:
   sync:
     permissions:
       contents: write
-    uses: PhenoML/sdk-shared-actions/.github/workflows/sync-fern-artifacts.yml@1.0.3
+    uses: PhenoML/sdk-shared-actions/.github/workflows/sync-fern-artifacts.yml@e059333554faa7b791c56a6c69de3057a4224b52
     with:
       spec-path: src/phenoml/openapi/openapi.json
