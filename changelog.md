@@ -1,3 +1,23 @@
+## 20.3.1 - 2026-12-21
+* chore: update lang2fhir patient handling docs and remove openapi.json packaging
+* Refresh docstrings across `Lang2FhirClient`, `AsyncLang2FhirClient`,
+* `RawLang2FhirClient`, and `AsyncRawLang2FhirClient` to reflect the
+* current patient-identifier behaviour: the synthetic identifier now
+* coexists with any caller-supplied identifier or extracted MRN rather
+* than replacing it. The `primary_patient` parameter docstring is
+* simplified to remove the conditional "added unless contradicts" clause.
+* `PrimaryPatient` and `ResourceReview` model docstrings are similarly
+* updated for clarity. The `openapi.json` file is also removed from the
+* sdist/wheel packaging manifest in `pyproject.toml`.
+* Key changes:
+* Remove stale "added unless contradicts / response message says whether it was added" sentence from Patient handling docstrings in all four client classes (sync, async, raw sync, raw async)
+* Update Patient identifier handling docstrings to describe the synthetic identifier as coexisting "alongside any attached caller identifier or extracted MRN"
+* Simplify `primary_patient` parameter docstrings by removing the conditional identifier-attachment clause
+* Update `PrimaryPatient` model docstring to clarify identifier-attachment and conflict-detection behaviour
+* Update `ResourceReview` model docstring: replace "LLM" with "model"
+* Remove `openapi.json` from `pyproject.toml` sdist/wheel include list
+* 🌿 Generated with Fern
+
 ## 20.3.0 - 2026-12-16
 ### Added
 * **`InferredSourceSystem`** — new Pydantic model exported from `phenoml.fhir2omop` representing the FHIR code system URI inferred for a submitted coding that has no `system` field, along with the evidence that confirmed its display.
