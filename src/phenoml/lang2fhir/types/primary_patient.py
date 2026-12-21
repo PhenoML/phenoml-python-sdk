@@ -13,7 +13,7 @@ from .primary_patient_name import PrimaryPatientName
 
 class PrimaryPatient(UniversalBaseModel):
     """
-    Partial context for the patient the source is primarily about. This is not a complete FHIR Patient resource. When the source does not name its patient, the bundle's Patient is built from exactly these fields. When it does, the identifier supplied here is added to that Patient unless its name, birth date, or gender contradicts these fields, so the bundle can be matched back to the caller's own record.
+    Details about the patient the source is primarily about. If the source identifies a Patient, the API adds the supplied `identifier` to that Patient unless the supplied name or birth date conflicts with that Patient's details. The response `message` reports when the API adds the identifier or detects a conflict. If the source does not identify a Patient, the API builds one from the fields supplied here.
     """
 
     identifier: typing.Optional[PatientReference] = None

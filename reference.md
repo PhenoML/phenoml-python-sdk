@@ -4923,9 +4923,9 @@ Resources are linked with proper references (e.g., Conditions reference the Pati
 
 The complete JSON request body is limited to 32 MiB (33,554,432 bytes). The application enforces this whole-envelope limit.
 
-**Patient handling.** Every bundle contains exactly one Patient, and every clinical resource references it. When the text names its patient, the Patient is built from the text. When it names several patients, the Patient is the one `primary_patient` names, otherwise the one most of the text is about; the others are not represented as Patients. Otherwise it is built from `primary_patient` when supplied, or is an unidentified Patient carrying only a synthetic identifier. When the text names its patient, the `primary_patient` identifier is added to that Patient unless its name, birth date, or gender contradicts the text's; the response `message` says whether it was added or did not match.
+**Patient handling.** Every bundle contains exactly one Patient, and every clinical resource references it. When the text names its patient, the Patient is built from the text. When it names several patients, the Patient is the one `primary_patient` names, otherwise the one most of the text is about; the others are not represented as Patients. Otherwise it is built from `primary_patient` when supplied, or is an unidentified Patient carrying only a synthetic identifier.
 
-**Patient identifier handling.** US Core requires `Patient.identifier` (a business identifier such as an MRN). Every Patient carries a synthetic identifier with `system: "urn:phenoml:lang2fhir-generated-id"` and a UUID `value`, so the bundle remains FHIR-valid and US Core conformant. A medical record number stated in the text is added with `system: "urn:phenoml:lang2fhir-document-mrn"`, and the `primary_patient` identifier is added as described above. Callers who need a tenant-specific namespace should rewrite these systems after extraction.
+**Patient identifier handling.** US Core requires `Patient.identifier` (a business identifier such as an MRN). Every Patient carries a synthetic identifier with `system: "urn:phenoml:lang2fhir-generated-id"` and a UUID `value` alongside any attached caller identifier or extracted MRN. A medical record number stated in the text is added with `system: "urn:phenoml:lang2fhir-document-mrn"`. Callers who need a tenant-specific namespace should rewrite these systems after extraction.
 
 **Partial results.** Each resource is built on its own. A resource that can't be built, for example because the text doesn't give a field its profile requires, is left out of `bundle` and `resources`, and the others are returned with `success: true`; `message` reports how many failed, as in `Successfully extracted 5 resources (2 failed)`. When no resource can be built, the response is still `200`, with `success: false`, `bundle` set to null, an empty `resources` list, and a `message` giving how many failed, by kind, as in `Failed to create any resources: 2 failed (1 code_constraint_failed, 1 validation_failed)`.
 </dd>
@@ -4994,7 +4994,7 @@ client.lang2fhir.create_multi(
 <dl>
 <dd>
 
-**primary_patient:** `typing.Optional[PrimaryPatient]` — Context for the patient the text is primarily about. When the text does not name its patient, the bundle's Patient is built from these fields. When it does, the identifier is added to that Patient unless its name, birth date, or gender contradicts these fields.
+**primary_patient:** `typing.Optional[PrimaryPatient]` 
     
 </dd>
 </dl>
@@ -5285,9 +5285,9 @@ The complete JSON request body is limited to 32 MiB (33,554,432 bytes). The appl
 
 On shared instances, each PDF can contain up to 10 pages. Every page in the uploaded PDF counts, including blank pages and pages that would be dropped by classification. PDFs above the limit receive `400`. PDFs whose pages cannot be read receive `422`. Neither rejection consumes credits.
 
-**Patient handling.** Every bundle contains exactly one Patient, and every clinical resource references it. When the document names its patient, the Patient is built from the document. When it names several patients, the Patient is the one `primary_patient` names, otherwise the one most of the document is about; the others are not represented as Patients. Otherwise it is built from `primary_patient` when supplied, or is an unidentified Patient carrying only a synthetic identifier. When the document names its patient, the `primary_patient` identifier is added to that Patient unless its name, birth date, or gender contradicts the document's; the response `message` says whether it was added or did not match.
+**Patient handling.** Every bundle contains exactly one Patient, and every clinical resource references it. When the document names its patient, the Patient is built from the document. When it names several patients, the Patient is the one `primary_patient` names, otherwise the one most of the document is about; the others are not represented as Patients. Otherwise it is built from `primary_patient` when supplied, or is an unidentified Patient carrying only a synthetic identifier.
 
-**Patient identifier handling.** US Core requires `Patient.identifier` (a business identifier such as an MRN). Every Patient carries a synthetic identifier with `system: "urn:phenoml:lang2fhir-generated-id"` and a UUID `value`, so the bundle remains FHIR-valid and US Core conformant. A medical record number stated in the document is added with `system: "urn:phenoml:lang2fhir-document-mrn"`, and the `primary_patient` identifier is added as described above. Callers who need a tenant-specific namespace should rewrite these systems after extraction.
+**Patient identifier handling.** US Core requires `Patient.identifier` (a business identifier such as an MRN). Every Patient carries a synthetic identifier with `system: "urn:phenoml:lang2fhir-generated-id"` and a UUID `value` alongside any attached caller identifier or extracted MRN. A medical record number stated in the document is added with `system: "urn:phenoml:lang2fhir-document-mrn"`. Callers who need a tenant-specific namespace should rewrite these systems after extraction.
 
 **Partial results.** Each resource is built on its own. A resource that can't be built, for example because the text doesn't give a field its profile requires, is left out of `bundle` and `resources`, and the others are returned with `success: true`; `message` reports how many failed, as in `Successfully extracted 5 resources (2 failed)`. When no resource can be built, the response is still `200`, with `success: false`, `bundle` set to null, an empty `resources` list, and a `message` giving how many failed, by kind, as in `Failed to create any resources: 2 failed (1 code_constraint_failed, 1 validation_failed)`.
 
@@ -5394,7 +5394,7 @@ Generic XML must include an XML declaration; C-CDA documents rooted at `Clinical
 <dl>
 <dd>
 
-**primary_patient:** `typing.Optional[PrimaryPatient]` — Context for the patient the document is primarily about. When the document does not name its patient, the bundle's Patient is built from these fields. When it does, the identifier is added to that Patient unless its name, birth date, or gender contradicts these fields.
+**primary_patient:** `typing.Optional[PrimaryPatient]` 
     
 </dd>
 </dl>
